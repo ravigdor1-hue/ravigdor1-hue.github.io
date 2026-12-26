@@ -18,7 +18,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* To add an app: copy one <article> below, change its icon, name, text and links. data-for on a link = the device it is for
-   (android, windows, iphone, web). data-version = a JSON file with versionName. The script only puts the visitor's own device first. */
+   (android, windows, iphone, web). data-version = a JSON file with versionName.
+   data-app = the name of the app in the alerts service (repo media-center-alerts): presses on its download buttons are counted. The script only puts the visitor's own device first. */
 :root{color-scheme:light dark;--red:#b3101b;--deep:#8c0a14;--bg:light-dark(#fff,#140607);--ink:light-dark(#1b0b0c,#fbefee);
 --mute:light-dark(#6a5355,#c7a9aa);--line:light-dark(#e6d7d8,#48262a);--btn:light-dark(#b3101b,#e0323c)}
 *{box-sizing:border-box;min-width:0}
@@ -46,6 +47,7 @@ h2{font-size:clamp(27px,4.6vw,36px);line-height:1.1;font-weight:800;margin:0 0 8
 .get a:hover{background:color-mix(in srgb,var(--btn) 12%,transparent)}
 .get a.mine{order:-1;background:var(--red);border-color:var(--red);color:#fff}
 .get a.mine:hover{background:var(--deep)}
+.count{font-size:15px;color:var(--mute);margin-block:28px}
 .txt small{display:block;margin-top:12px;font-size:15px;color:var(--mute)}
 .steps{display:none;margin-top:18px;padding:16px 20px;border-radius:12px;background:light-dark(#faeeee,#2a1013)}
 .steps:target,.steps.open{display:block}
@@ -72,7 +74,7 @@ dt{font-weight:800}dd{margin:2px 0 0}
  <button id="share" type="button">שיתוף הדף</button>
 </div></header>
 <main>
- <article data-version="https://raw.githubusercontent.com/ravigdor1-hue/radio/apk-release/latest.json">
+ <article data-app="media" data-version="https://raw.githubusercontent.com/ravigdor1-hue/radio/apk-release/latest.json">
   <img src="media-center.png" width="512" height="512" alt="">
   <div class="txt">
    <h2>מרכז המדיה</h2>
@@ -95,7 +97,7 @@ dt{font-weight:800}dd{margin:2px 0 0}
    <small>במק פותחים בדפדפן, בלי התקנה.<span class="ver"></span></small>
   </div>
  </article>
- <article data-version="https://raw.githubusercontent.com/ravigdor1-hue/myalarm-updates/main/version.json">
+ <article data-app="clock" data-version="https://raw.githubusercontent.com/ravigdor1-hue/myalarm-updates/main/version.json">
   <img src="my-clock.svg" width="512" height="512" alt="">
   <div class="txt">
    <h2>השעון שלי</h2>
@@ -113,6 +115,7 @@ dt{font-weight:800}dd{margin:2px 0 0}
    <div><dt>בווינדוס</dt><dd>במסך הכחול לוחצים על "מידע נוסף" ואז על "הפעל בכל זאת". זה קורה כי לתוכנה אין חתימה דיגיטלית.</dd></div>
   </dl>
  </section>
+ <p class="count">הדף סופר הורדות באופן אנונימי: איזו אפליקציה, לאיזה מכשיר ומאיזו מדינה.</p>
 </main>
 <script>
 {
@@ -124,6 +127,10 @@ for(const el of document.querySelectorAll('[data-version]'))
  fetch(el.dataset.version,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{
   if(j.versionName)el.querySelector('.ver').textContent=' גרסת אנדרואיד '+j.versionName+'.';
  }).catch(()=>{});
+// one anonymous number per day for each app: which app, for which device
+for(const a of document.querySelectorAll('[data-app] a[data-for=android],[data-app] a[data-for=windows]'))a.addEventListener('click',()=>{
+ fetch('https://media-center-alerts.ravigdor1.workers.dev/download',{method:'POST',keepalive:true,body:JSON.stringify({app:a.closest('[data-app]').dataset.app,platform:a.dataset.for})}).catch(()=>{});
+});
 const b=document.getElementById('share'),url='https://ravigdor1-hue.github.io/';
 b.onclick=async()=>{
  try{
