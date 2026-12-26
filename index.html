@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>כל האפליקציות</title>
+<meta name="description" content="הורדה והתקנה של מרכז המדיה והשעון שלי.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b3101b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="כל האפליקציות">
+<meta property="og:description" content="הורדה והתקנה של מרכז המדיה והשעון שלי.">
+<meta property="og:url" content="https://ravigdor1-hue.github.io/">
+<meta property="og:image" content="https://ravigdor1-hue.github.io/share.jpg">
+<link rel="icon" href="media-center.png">
+<link rel="apple-touch-icon" href="media-center.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* To add an app: copy one <article> below, change its icon, name, text and links. data-for on a link = the device it is for
+   (android, windows, iphone, web). data-version = a JSON file with versionName. The script only puts the visitor's own device first. */
+:root{color-scheme:light dark;--red:#b3101b;--deep:#8c0a14;--bg:light-dark(#fff,#140607);--ink:light-dark(#1b0b0c,#fbefee);
+--mute:light-dark(#6a5355,#c7a9aa);--line:light-dark(#e6d7d8,#48262a);--btn:light-dark(#b3101b,#e0323c)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{padding-inline:max(5vw,18px)}
+header>div,main>*,footer>*{max-width:960px;margin-inline:auto}
+header{background:var(--red);color:#fff;padding-block:clamp(28px,5vw,56px) clamp(64px,9vw,96px)}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:800;margin:0 0 10px}
+header p{margin:0 0 20px;font-size:18px}
+a,button{font:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#share{min-height:48px;padding:0 22px;border:2px solid #fff;border-radius:12px;background:none;color:#fff;font-weight:500;cursor:pointer}
+#share:hover{background:var(--deep)}
+main{padding-bottom:12px}
+article{display:grid;grid-template-columns:clamp(150px,26vw,250px) minmax(0,1fr);gap:8px clamp(22px,4vw,48px);align-items:start;padding-block:0 clamp(36px,6vw,60px)}
+article+article{border-top:1px solid var(--line);padding-top:clamp(36px,6vw,60px)}
+article:first-child{margin-top:calc(-1*clamp(36px,5vw,56px))}
+article:first-child .txt{padding-top:clamp(48px,6.5vw,76px)}
+article>img{width:100%;height:auto;aspect-ratio:1;border-radius:22%;box-shadow:0 10px 24px rgba(60,0,5,.28)}
+h2{font-size:clamp(27px,4.6vw,36px);line-height:1.1;font-weight:800;margin:0 0 8px}
+.txt p{margin:0 0 18px;max-width:34em}
+.get{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
+.get a{min-height:54px;padding:8px 18px;border-radius:12px;border:2px solid var(--btn);color:var(--ink);text-decoration:none;font-weight:500;display:flex;align-items:center;justify-content:center;text-align:center}
+.get a:hover{background:color-mix(in srgb,var(--btn) 12%,transparent)}
+.get a.mine{order:-1;background:var(--red);border-color:var(--red);color:#fff}
+.get a.mine:hover{background:var(--deep)}
+.txt small{display:block;margin-top:12px;font-size:15px;color:var(--mute)}
+.steps{display:none;margin-top:18px;padding:16px 20px;border-radius:12px;background:light-dark(#faeeee,#2a1013)}
+.steps:target,.steps.open{display:block}
+h3{font-size:19px;margin:0 0 6px}
+ol{margin:0 0 12px;padding-inline-start:1.3em}li{margin:4px 0}
+.steps a{color:inherit;font-weight:500}.steps p{margin:0;font-size:15px}
+html{scroll-padding-top:20px}
+.help{border-top:1px solid var(--line);padding-block:clamp(28px,5vw,48px)}
+.help h2{font-size:24px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px 36px;margin:16px 0 0}
+dt{font-weight:800}dd{margin:2px 0 0}
+@media(max-width:560px){
+ article{grid-template-columns:minmax(0,1fr)}
+ article>img{width:148px}
+ article:first-child .txt{padding-top:8px}
+ .get{grid-template-columns:minmax(0,1fr);max-width:none}
+}
+</style>
+</head>
+<body>
+<header><div>
+ <h1>כל האפליקציות</h1>
+ <p>תמיד הגרסה האחרונה, בלחיצה אחת.</p>
+ <button id="share" type="button">שיתוף הדף</button>
+</div></header>
+<main>
+ <article data-version="https://raw.githubusercontent.com/ravigdor1-hue/radio/apk-release/latest.json">
+  <img src="media-center.png" width="512" height="512" alt="">
+  <div class="txt">
+   <h2>מרכז המדיה</h2>
+   <p>רדיו וערוצי טלוויזיה בשידור חי מישראל ומהעולם, ונגן לשירים שלך.</p>
+   <div class="get">
+    <a data-for="android" href="https://raw.githubusercontent.com/ravigdor1-hue/radio/apk-release/media-center.apk">הורדה לאנדרואיד</a>
+    <a data-for="windows" href="https://github.com/ravigdor1-hue/radio/releases/latest/download/MediaCenter-Setup.exe">הורדה לווינדוס</a>
+    <a data-for="iphone" href="#iphone">התקנה באייפון</a>
+    <a data-for="web" href="https://ravigdor1-hue.github.io/radio/">פתיחה בדפדפן</a>
+   </div>
+   <div class="steps" id="iphone">
+    <h3>כך מתקינים באייפון</h3>
+    <ol>
+     <li><a href="https://ravigdor1-hue.github.io/radio/">פותחים את מרכז המדיה</a> בספארי.</li>
+     <li>לוחצים על כפתור השיתוף: ריבוע עם חץ למעלה.</li>
+     <li>בוחרים "הוסף למסך הבית" ומאשרים.</li>
+    </ol>
+    <p>האייקון יופיע במסך הבית, כמו כל אפליקציה. הקלטה, שעון מעורר ושידור לטלוויזיית LG קיימים רק באנדרואיד ובווינדוס.</p>
+   </div>
+   <small>במק פותחים בדפדפן, בלי התקנה.<span class="ver"></span></small>
+  </div>
+ </article>
+ <article data-version="https://raw.githubusercontent.com/ravigdor1-hue/myalarm-updates/main/version.json">
+  <img src="my-clock.svg" width="512" height="512" alt="">
+  <div class="txt">
+   <h2>השעון שלי</h2>
+   <p>שעון מעורר עם השיר או הסרטון שבחרת, תזכורות, והשכמה כשמגיעים למקום.</p>
+   <div class="get">
+    <a data-for="android" href="https://raw.githubusercontent.com/ravigdor1-hue/myalarm-updates/main/MyAlarm.apk">הורדה לאנדרואיד</a>
+   </div>
+   <small>לטלפון אנדרואיד בלבד.<span class="ver"></span></small>
+  </div>
+ </article>
+ <section class="help">
+  <h2>אם מופיעה אזהרה בהתקנה</h2>
+  <dl>
+   <div><dt>באנדרואיד</dt><dd>פותחים את הקובץ שירד. אם הטלפון חוסם, מאשרים לדפדפן להתקין אפליקציות וחוזרים להתקנה. זה קורה כי האפליקציות לא מגיעות מחנות Google Play.</dd></div>
+   <div><dt>בווינדוס</dt><dd>במסך הכחול לוחצים על "מידע נוסף" ואז על "הפעל בכל זאת". זה קורה כי לתוכנה אין חתימה דיגיטלית.</dd></div>
+  </dl>
+ </section>
+</main>
+<script>
+{
+const ua=navigator.userAgent;
+const mine=/Android/i.test(ua)?'android':/Windows/i.test(ua)?'windows':/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'iphone':'web';
+for(const a of document.querySelectorAll('.get a'))a.classList.toggle('mine',a.dataset.for===mine);
+if(mine==='iphone')document.getElementById('iphone').classList.add('open');
+for(const el of document.querySelectorAll('[data-version]'))
+ fetch(el.dataset.version,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{
+  if(j.versionName)el.querySelector('.ver').textContent=' גרסת אנדרואיד '+j.versionName+'.';
+ }).catch(()=>{});
+const b=document.getElementById('share'),url='https://ravigdor1-hue.github.io/';
+b.onclick=async()=>{
+ try{
+  if(navigator.share)return await navigator.share({title:document.title,url});
+  await navigator.clipboard.writeText(url);b.textContent='הקישור הועתק';
+ }catch(e){if(e.name!=='AbortError')b.textContent=url.slice(8,-1)}
+};
+}
+</script>
+</body>
+</html>
