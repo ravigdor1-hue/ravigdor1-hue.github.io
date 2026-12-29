@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מרכז המדיה לסטרימר</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../media-center.png">
+<!-- Opened inside the Downloader app on a TV box, with a remote. Simple on purpose: the browser there is old. -->
+<style>
+body{margin:0;background:#140607;color:#fbefee;font:22px/1.5 Rubik,Arial,sans-serif;text-align:center;padding:4vh 5vw}
+img{width:110px;height:110px;border-radius:24px}
+h1{font-size:36px;margin:8px 0 18px}
+a{display:inline-block;background:#e0323c;color:#fff;font-size:28px;font-weight:700;text-decoration:none;border-radius:14px;padding:16px 44px}
+a:focus{outline:6px solid #fff;outline-offset:4px}
+ol{display:inline-block;text-align:right;margin:22px 0 0;padding:0 24px}
+</style>
+</head>
+<body>
+<img src="../media-center.png" alt="">
+<h1>מרכז המדיה לסטרימר</h1>
+<a id="get" href="https://raw.githubusercontent.com/ravigdor1-hue/radio/apk-release/media-center.apk">הורדה והתקנה</a><br>
+<ol>
+<li>ההורדה מתחילה לבד. אם לא, לוחצים על הכפתור.</li>
+<li>בסיום בוחרים Install. אם מופיעה בקשת הרשאה, מאשרים ל־Downloader להתקין אפליקציות.</li>
+<li>האפליקציה מופיעה במסך הבית של הסטרימר, ונפתחת במסך שמתאים לשלט.</li>
+</ol>
+<script>
+var g=document.getElementById('get');g.focus();
+// by itself only on a box or another Android device, so that a computer that opens the page doesn't get a file it can't use
+if(/Android/i.test(navigator.userAgent))setTimeout(function(){location.href=g.href},1500);
+</script>
+</body>
+</html>
