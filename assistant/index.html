@@ -60,7 +60,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v7-nav-1.2"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.2</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v8-whatsapp-1.3"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.3</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card" id="captureCard">
   <div class="capture">
@@ -104,6 +104,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </section>
 <section class="card">
   <h2>התקנה על הטלפון</h2>
+  <p class="note">גרסת האפליקציה האמיתית (APK) עם הרשאות מלאות, קישור קבוע שלא פג:</p>
+  <p><a href="https://ravigdor1-hue.github.io/assistant/download.html" style="color:#ff3b47;font-weight:700">⬇️ הורד גרסה עדכנית של האפליקציה</a></p>
   <ol>
     <li>פותחים את הדף הזה ב־<b>Chrome</b> בטלפון.</li>
     <li>לוחצים על תפריט שלוש הנקודות ⋮ בפינה.</li>
@@ -408,7 +410,7 @@ window.toggleDone=(col,id)=>{setBusy("מעדכן");const it=db[col].find(x=>x.id
 window.del=(col,id)=>{setBusy("מוחק");db[col]=db[col].filter(x=>x.id!==id);save();setTimeout(()=>{render();setStatus("נמחק ✓")},300)};
 window.payInvoice=id=>{const i=db.invoices.find(x=>x.id===id);if(!i||i.paid)return;setBusy("מסמן שולם ומעדכן את התזרים");i.paid=true;
   db.cashflow.unshift({id:Date.now(),text:"חשבונית שולמה: "+i.text,amount:i.total,date:todayStr()});save();setTimeout(()=>{render();setStatus("שולם ✓ נוסף לתזרים")},450)};
-window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBusy("מכין את הפעולה לשליחה ל־Muse בוואטסאפ");setTimeout(()=>{location.href="https://wa.me/?text="+encodeURIComponent(a.text)},500)};
+window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBusy("פותח את WhatsApp עם הפעולה מוכנה לשליחה ל־Muse");setTimeout(()=>{if(window.AndroidAssistant&&AndroidAssistant.openWhatsApp)AndroidAssistant.openWhatsApp(a.text);else location.href="https://wa.me/?text="+encodeURIComponent(a.text)},400)};
 window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBusy("מעתיק");
   try{await navigator.clipboard.writeText(a.text);setStatus("הועתק ✓ הדבק בצ'אט עם Muse")}catch(e){setStatus("ההעתקה נכשלה — סמן והעתק ידנית: "+a.text)}};
 window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;setBusy("לומד וזוכר");db.learned.unshift({id:Date.now(),text:t});save();setTimeout(()=>{render();setStatus("זכרתי ✓")},400)};
