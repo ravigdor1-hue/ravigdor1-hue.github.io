@@ -145,7 +145,7 @@ const $=s=>document.querySelector(s);
 const KEY="ravid-assistant-v1";
 let db;try{db=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){db=null}
 db=db&&typeof db==="object"?db:{};
-["reminders","actions","cashflow","invoices","learned"].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+["reminders","actions","cashflow","invoices","learned","notifications"].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
 if(!db.prefs||typeof db.prefs!=="object")db.prefs={};
 if(!db.stats||typeof db.stats!=="object")db.stats={};
 if(!db.settings||typeof db.settings!=="object")db.settings={provider:"gemini",apiKey:"",musePhone:""};
@@ -207,7 +207,8 @@ async function showPush(title,body,tag){
   }catch(e){}
   try{new Notification(title,opts);return true}catch(e){return false}
 }
-function notifyReminder(r){showPush("⏰ תזכורת מהעוזר של רביד",r.text,"rem-"+r.id)}
+function addNotification(id,title,body,at){if(db.notifications.some(n=>String(n.id)===String(id)))return;db.notifications.unshift({id,title,body,at:at||Date.now(),read:false});db.notifications=db.notifications.slice(0,50);save()}
+function notifyReminder(r){addNotification("rem-"+r.id,"⏰ תזכורת מהעוזר של רביד",r.text);showPush("⏰ תזכורת מהעוזר של רביד",r.text,"rem-"+r.id)}
 
 /* ---------- הרשאות והתראות ---------- */
 function notifState(){
@@ -393,7 +394,12 @@ function render(){
   const bal=monthFlow.reduce((s,x)=>s+x.amount,0);
   if(tab==="home"){
     const open=db.reminders.filter(r=>!r.done), acts=db.actions.filter(a=>!a.done);
-    v.innerHTML=`<section class="card"><h2>🏠 מסך הבית — היום</h2><div class="grid">
+    const unread=db.notifications.filter(n=>!n.read);
+    const notifHtml=db.notifications.length?`<section class="card" id="notifCenter"><h2>🔔 התראות ממתינות (${unread.length})</h2>
+      ${db.notifications.slice(0,10).map(n=>`<div class="item ${n.read?"done":""}"><div class="grow"><b>${esc(n.title)}</b><br>${esc(n.body)}<small>${new Date(n.at).toLocaleString("he-IL")}</small></div>
+      ${n.read?'<span class="pos">נקרא ✓</span>':`<button class="small" onclick="markNotifRead('${esc(String(n.id))}')">סמן כנקרא</button>`}</div>`).join("")}
+      ${unread.length?'<button class="ghost small" onclick="markAllNotifsRead()">סמן הכול כנקרא</button>':""}</section>`:"";
+    v.innerHTML=notifHtml+`<section class="card"><h2>🏠 מסך הבית — היום</h2><div class="grid">
       <div class="stat"><b>${open.length}</b><span>תזכורות פתוחות</span></div>
       <div class="stat"><b>${acts.length}</b><span>פעולות ל־Muse</span></div>
       <div class="stat"><b class="${bal>=0?"pos":"neg"}">${fmt(bal)}</b><span>מאזן תזרים החודש</span></div>
@@ -458,6 +464,8 @@ function render(){
       <button onclick="addLearned()">הוסף</button></div></section>`;
   }
 }
+window.markNotifRead=id=>{const n=db.notifications.find(x=>String(x.id)===String(id));if(n)n.read=true;save();if(window.AndroidAssistant&&AndroidAssistant.markNativeNotificationRead)AndroidAssistant.markNativeNotificationRead(String(id));render();setStatus("סומן כנקרא ✓")};
+window.markAllNotifsRead=()=>{db.notifications.forEach(n=>n.read=true);save();if(window.AndroidAssistant&&AndroidAssistant.clearNativeNotifications)AndroidAssistant.clearNativeNotifications();render();setStatus("כל ההתראות סומנו כנקראו ✓ המספר מעל האייקון מתאפס")};
 window.toggleDone=(col,id)=>{setBusy("מעדכן");const it=db[col].find(x=>x.id===id);if(it)it.done=!it.done;save();setTimeout(()=>{render();setStatus("עודכן ✓")},300)};
 window.del=(col,id)=>{setBusy("מוחק");db[col]=db[col].filter(x=>x.id!==id);save();setTimeout(()=>{render();setStatus("נמחק ✓")},300)};
 window.payInvoice=id=>{const i=db.invoices.find(x=>x.id===id);if(!i||i.paid)return;setBusy("מסמן שולם ומעדכן את התזרים");i.paid=true;
