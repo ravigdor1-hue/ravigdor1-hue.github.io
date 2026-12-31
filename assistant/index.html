@@ -23,8 +23,10 @@ textarea:focus{outline:3px solid rgba(227,6,19,.35);border-color:var(--red)}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,var(--red2),#b3000d);color:#fff;cursor:pointer;font-weight:700;box-shadow:0 4px 14px rgba(227,6,19,.35)}
 button:active{transform:scale(.97)}button:disabled{opacity:.55}
 button.ghost{background:#fff;color:#141414;border:2px solid #141414;box-shadow:none}button.small{padding:8px 11px;font-size:13px;border-radius:9px}
-#micBtn{font-size:32px;min-width:76px;background:#141414;color:#fff;border:2px solid var(--red);border-radius:16px}
-#micBtn.rec{background:var(--red);animation:pulse 1s infinite}
+#micBtn{font-size:30px;width:76px;min-width:76px;height:76px;align-self:center;background:radial-gradient(circle at 35% 30%,#2b2b2b,#050505 70%);color:#fff;border:3px solid var(--red);border-radius:50%;box-shadow:0 0 0 4px rgba(227,6,19,.18),0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+#micBtn.rec{background:radial-gradient(circle at 35% 30%,#1c1c1c,#000 72%);border-color:#ff2233;animation:ringPulse 1.1s ease-in-out infinite}
+#micBtn.rec::after{content:"";width:26px;height:26px;background:#fff;border:3px solid var(--red);border-radius:6px;box-shadow:0 0 12px rgba(227,6,19,.8)}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 0 3px rgba(227,6,19,.55),0 0 18px rgba(227,6,19,.55)}50%{box-shadow:0 0 0 12px rgba(227,6,19,.12),0 0 30px rgba(227,6,19,.9);transform:scale(1.04)}}
 @keyframes pulse{50%{transform:scale(1.05);box-shadow:0 0 0 10px rgba(227,6,19,.25)}}
 #status{min-height:26px;font-size:15px;color:#333;margin-top:10px;display:flex;align-items:center;gap:9px;font-weight:600}
 .spinner{width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:3px solid #f3c2c6;border-top-color:var(--red);animation:spin .7s linear infinite}
@@ -60,11 +62,11 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v8-whatsapp-1.3"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.3</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v9-design-1.4"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.4</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card" id="captureCard">
   <div class="capture">
-    <textarea id="cap" placeholder="כתוב או הקלט משפט חופשי… למשל: תזכיר לי מחר ב־8 להתקשר / שילמתי 200 שקל על דלק / חשבונית ללקוח 1000 לפני מע״מ"></textarea>
+    <textarea id="cap" placeholder="..."></textarea>
     <button id="micBtn" title="הקלטה בקול" aria-label="הקלטה בקול">🎤</button>
   </div>
   <div id="status"></div>
@@ -353,7 +355,7 @@ $("#micBtn").onclick=()=>{
   if(!SR){setStatus("הדפדפן לא תומך בהקלטה כאן — אפשר לדבר דרך המיקרופון של המקלדת, או להקליד.");return}
   if(listening){rec.stop();return}
   rec=new SR();rec.lang="he-IL";rec.interimResults=true;rec.continuous=false;
-  rec.onstart=()=>{listening=true;$("#micBtn").classList.add("rec");$("#micBtn").textContent="⏹";setBusy("🎤 מקליט ומתמלל — דבר עכשיו, לחיצה נוספת עוצרת")};
+  rec.onstart=()=>{listening=true;$("#micBtn").classList.add("rec");$("#micBtn").textContent="";setBusy("🎤 מקליט ומתמלל — דבר עכשיו, לחיצה נוספת עוצרת")};
   rec.onresult=e=>{let txt="";for(const r of e.results)txt+=r[0].transcript;$("#cap").value=txt;setBusy("מתמלל וממיין את מה שאמרת")};
   rec.onerror=e=>{
     listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";
