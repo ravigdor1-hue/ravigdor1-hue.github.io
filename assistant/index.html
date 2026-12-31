@@ -3,44 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d47a1">
+<meta name="theme-color" content="#0a0a0a">
 <title>העוזר האישי של רביד</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--blue:#0d47a1;--blue2:#1976d2;--bg:#f4f6fb;--card:#fff;--txt:#16202e;--mut:#66788c;--ok:#1b8a4b;--bad:#c62828;--line:#e2e8f2}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:86px}
-header{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:18px 16px 14px}
-header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
+ :root{--black:#0a0a0a;--ink:#141414;--red:#e30613;--red2:#ff2a33;--bg:#161616;--card:#ffffff;--txt:#141414;--mut:#5c5c5c;--ok:#137a3a;--bad:#c4000f;--line:#e5e5e5}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,rgba(227,6,19,.45),transparent 60%),linear-gradient(180deg,#1c1c1c,#101010);color:var(--txt);padding-bottom:92px;min-height:100vh}
+header{background:linear-gradient(120deg,#000 55%,#3d0005);color:#fff;padding:22px 18px 18px;border-bottom:4px solid var(--red)}
+header h1{margin:0;font-size:26px;letter-spacing:.2px}header h1::after{content:"";display:block;width:64px;height:5px;background:var(--red);border-radius:99px;margin-top:8px}
+header p{margin:8px 0 0;opacity:.85;font-size:13px}
 main{max-width:760px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px rgba(20,40,80,.05)}
-.capture{display:flex;gap:8px}textarea{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;min-height:52px;resize:vertical}
-button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--blue);color:#fff;cursor:pointer}
-button.ghost{background:#eef3fb;color:var(--blue)}button.small{padding:7px 10px;font-size:13px;border-radius:9px}
-#micBtn{font-size:22px;min-width:56px;background:#eef3fb;color:var(--blue)}
-#micBtn.rec{background:#fde8e8;color:var(--bad);animation:pulse 1s infinite}
-@keyframes pulse{50%{transform:scale(1.06)}}
-#status{min-height:20px;font-size:13px;color:var(--mut);margin-top:8px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row label{font-size:13px;color:var(--mut)}
-select,input[type=text],input[type=number]{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px}
-.chip{display:inline-block;background:#eef3fb;color:var(--blue);border-radius:999px;padding:5px 10px;font-size:12px;margin:3px;cursor:pointer;border:1px solid var(--line)}
-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5}
-nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:10px 2px;font-size:12px}
-nav button.on{color:var(--blue);font-weight:700;border-top:3px solid var(--blue)}
-.item{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:11px 0}
+.card{background:var(--card);border:1px solid #2b2b2b;border-top:4px solid var(--red);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.capture{display:flex;gap:10px;align-items:stretch}
+textarea{flex:1;border:2px solid #141414;border-radius:16px;padding:16px;font:inherit;font-size:20px;line-height:1.55;min-height:132px;resize:vertical;background:#fff;color:#141414}
+textarea:focus{outline:3px solid rgba(227,6,19,.35);border-color:var(--red)}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,var(--red2),#b3000d);color:#fff;cursor:pointer;font-weight:700;box-shadow:0 4px 14px rgba(227,6,19,.35)}
+button:active{transform:scale(.97)}button:disabled{opacity:.55}
+button.ghost{background:#fff;color:#141414;border:2px solid #141414;box-shadow:none}button.small{padding:8px 11px;font-size:13px;border-radius:9px}
+#micBtn{font-size:32px;min-width:76px;background:#141414;color:#fff;border:2px solid var(--red);border-radius:16px}
+#micBtn.rec{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.05);box-shadow:0 0 0 10px rgba(227,6,19,.25)}}
+#status{min-height:26px;font-size:15px;color:#333;margin-top:10px;display:flex;align-items:center;gap:9px;font-weight:600}
+.spinner{width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:3px solid #f3c2c6;border-top-color:var(--red);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row label{font-size:14px;color:var(--mut);font-weight:700}
+select,input[type=text],input[type=number]{font:inherit;border:2px solid #141414;border-radius:10px;padding:10px;background:#fff}
+.chip{display:inline-block;background:#fff;color:#141414;border-radius:999px;padding:7px 12px;font-size:13px;margin:3px;cursor:pointer;border:2px solid var(--red);font-weight:600}
+.chip:active{background:var(--red);color:#fff}
+nav{position:fixed;bottom:0;right:0;left:0;background:#000;border-top:3px solid var(--red);display:flex;z-index:5}
+nav button{flex:1;background:none;color:#cfcfcf;border-radius:0;padding:11px 2px;font-size:12px;box-shadow:none}
+nav button.on{color:#fff;font-weight:800;background:linear-gradient(180deg,rgba(227,6,19,.35),transparent);border-top:3px solid #fff}
+.item{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:12px 0}
 .item:last-child{border-bottom:0}.item .grow{flex:1}.item small{color:var(--mut);display:block;margin-top:2px}
 .done .grow{text-decoration:line-through;color:var(--mut)}
 .empty{color:var(--mut);text-align:center;padding:22px 8px}
-.pos{color:var(--ok);font-weight:700}.neg{color:var(--bad);font-weight:700}
-.big{font-size:26px;font-weight:800}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+.pos{color:var(--ok);font-weight:800}.neg{color:var(--bad);font-weight:800}
+.big{font-size:27px;font-weight:900}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
 .note{font-size:13px;color:var(--mut);line-height:1.6}ol{line-height:1.9;padding-inline-start:22px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#eef3fb;border-radius:12px;padding:12px}
-.stat b{font-size:20px;display:block}.stat span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f6f6f6;border:1px solid var(--line);border-inline-start:5px solid var(--red);border-radius:12px;padding:12px}
+.stat b{font-size:21px;display:block}.stat span{font-size:12px;color:var(--mut)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+
 </style>
 </head>
 <body>
-<header><h1>העוזר האישי של רביד</h1><p>תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header><h1>העוזר האישי של רביד</h1><p data-version="v2-black-red">תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card">
   <div class="capture">
@@ -115,7 +126,8 @@ function learnFrom(t,kind){
   if(m&&!db.learned.some(x=>x.text.includes(m[1]))){db.learned.push({id:Date.now(),text:"איש קשר מהשימוש: "+m[1],auto:true})}
   save();
 }
-function addCapture(){
+function addCapture(){const _t=$("#cap").value.trim();if(!_t){setStatus("כתוב או הקלט משהו קודם 🙂");return}$("#addBtn").disabled=true;busyThen("חושב, ממיין ושומר",550,()=>{doAddCapture();$("#addBtn").disabled=false})}
+function doAddCapture(){
   const t=$("#cap").value.trim();if(!t){setStatus("כתוב או הקלט משהו קודם 🙂");return}
   const kind=$("#kind").value, amt=parseAmount(t), w=parseWhen(t), id=Date.now();
   if(kind==="reminder")db.reminders.unshift({id,text:t,date:w.date,time:w.time,done:false});
@@ -131,30 +143,34 @@ function addCapture(){
   learnFrom(t,kind);$("#cap").value="";save();render();
   setStatus("נשמר ✓ ("+({reminder:"תזכורת",action:"פעולה",cashflow:"תזרים",invoice:"חשבונית"}[kind])+")");
 }
-$("#cap").addEventListener("input",e=>{const t=e.target.value.trim();if(t)$("#kind").value=classify(t)});
+let typeTimer=null;
+$("#cap").addEventListener("input",e=>{const t=e.target.value.trim();if(!t){setStatus("");return}setBusy("חושב וממיין את מה שכתבת");clearTimeout(typeTimer);typeTimer=setTimeout(()=>{$("#kind").value=classify(t);setStatus("ממוין כ: "+({reminder:"תזכורת",action:"פעולה ל־Muse",cashflow:"תנועת תזרים",invoice:"חשבונית"}[$("#kind").value])+" — אפשר לתקן למעלה וללחוץ הוסף")},450)});
 $("#kind").addEventListener("change",()=>{ // למידת העדפת מיון
   const t=$("#cap").value.trim().split(/\s+/).slice(0,2).join(" ");
   if(t.length>2){db.prefs[t.toLowerCase()]=$("#kind").value;save()}
 });
 $("#addBtn").onclick=addCapture;
-document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("#cap").value=c.dataset.ex;$("#kind").value=classify(c.dataset.ex);$("#cap").focus()});
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{setBusy("חושב וממיין את הדוגמה");$("#cap").value=c.dataset.ex;setTimeout(()=>{$("#kind").value=classify(c.dataset.ex);setStatus("הדוגמה מוכנה — לחץ הוסף");$("#cap").focus()},400)});
 
 /* ---------- מיקרופון ---------- */
-function setStatus(s){$("#status").textContent=s}
+function setStatus(s,busy){$("#status").innerHTML=(busy?'<span class="spinner" aria-hidden="true"></span><span class="dots">'+esc(s)+'</span>':esc(s))}
+function setBusy(s){setStatus(s,true)}
+let busyTimer=null;
+function busyThen(msg,ms,done){setBusy(msg);clearTimeout(busyTimer);busyTimer=setTimeout(done,ms)}
 let rec=null,listening=false;
 $("#micBtn").onclick=()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){setStatus("הדפדפן לא תומך בהקלטה כאן — אפשר לדבר דרך המיקרופון של המקלדת, או להקליד.");return}
   if(listening){rec.stop();return}
   rec=new SR();rec.lang="he-IL";rec.interimResults=true;rec.continuous=false;
-  rec.onstart=()=>{listening=true;$("#micBtn").classList.add("rec");$("#micBtn").textContent="⏹";setStatus("🎤 מקליט… דבר עכשיו, לחיצה נוספת עוצרת")};
-  rec.onresult=e=>{let txt="";for(const r of e.results)txt+=r[0].transcript;$("#cap").value=txt;$("#kind").value=classify(txt)};
+  rec.onstart=()=>{listening=true;$("#micBtn").classList.add("rec");$("#micBtn").textContent="⏹";setBusy("🎤 מקליט ומתמלל — דבר עכשיו, לחיצה נוספת עוצרת")};
+  rec.onresult=e=>{let txt="";for(const r of e.results)txt+=r[0].transcript;$("#cap").value=txt;$("#kind").value=classify(txt);setBusy("מתמלל וממיין את מה שאמרת")};
   rec.onerror=e=>{
     listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";
     setStatus(e.error==="not-allowed"?"אין אישור גישה למיקרופון — אשר גישה בהגדרות הדפדפן, או הקלד.":"ההקלטה לא הצליחה ("+e.error+") — נסה שוב או הקלד.");
   };
-  rec.onend=()=>{listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";if($("#cap").value.trim())setStatus("נקלט ✓ בדוק את הטקסט ולחץ הוסף")};
-  setStatus("מבקש אישור גישה למיקרופון…");
+  rec.onend=()=>{listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";if($("#cap").value.trim())busyThen("מסיים תמלול וחושב לאן זה שייך",650,()=>{$("#kind").value=classify($("#cap").value);setStatus("נקלט ✓ בדוק את הטקסט ולחץ הוסף")})};
+  setBusy("מבקש אישור גישה למיקרופון");
   try{rec.start()}catch(err){setStatus("לא הצלחתי להתחיל הקלטה — נסה שוב או הקלד.")}
 };
 
@@ -226,21 +242,21 @@ function render(){
       <button onclick="addLearned()">הוסף</button></div></section>`;
   }
 }
-window.toggleDone=(col,id)=>{const it=db[col].find(x=>x.id===id);if(it)it.done=!it.done;save();render()};
-window.del=(col,id)=>{db[col]=db[col].filter(x=>x.id!==id);save();render()};
-window.payInvoice=id=>{const i=db.invoices.find(x=>x.id===id);if(!i||i.paid)return;i.paid=true;
-  db.cashflow.unshift({id:Date.now(),text:"חשבונית שולמה: "+i.text,amount:i.total,date:todayStr()});save();render()};
-window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(a)location.href="https://wa.me/?text="+encodeURIComponent(a.text)};
-window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;
+window.toggleDone=(col,id)=>{setBusy("מעדכן");const it=db[col].find(x=>x.id===id);if(it)it.done=!it.done;save();setTimeout(()=>{render();setStatus("עודכן ✓")},300)};
+window.del=(col,id)=>{setBusy("מוחק");db[col]=db[col].filter(x=>x.id!==id);save();setTimeout(()=>{render();setStatus("נמחק ✓")},300)};
+window.payInvoice=id=>{const i=db.invoices.find(x=>x.id===id);if(!i||i.paid)return;setBusy("מסמן שולם ומעדכן את התזרים");i.paid=true;
+  db.cashflow.unshift({id:Date.now(),text:"חשבונית שולמה: "+i.text,amount:i.total,date:todayStr()});save();setTimeout(()=>{render();setStatus("שולם ✓ נוסף לתזרים")},450)};
+window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBusy("מכין את הפעולה לשליחה ל־Muse בוואטסאפ");setTimeout(()=>{location.href="https://wa.me/?text="+encodeURIComponent(a.text)},500)};
+window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBusy("מעתיק");
   try{await navigator.clipboard.writeText(a.text);setStatus("הועתק ✓ הדבק בצ'אט עם Muse")}catch(e){setStatus("ההעתקה נכשלה — סמן והעתק ידנית: "+a.text)}};
-window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;db.learned.unshift({id:Date.now(),text:t});save();render()};
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;setBusy("לומד וזוכר");db.learned.unshift({id:Date.now(),text:t});save();setTimeout(()=>{render();setStatus("זכרתי ✓")},400)};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;setBusy("טוען");setTimeout(()=>{render();setStatus("")},220)});
 render();
 
 /* ---------- התקנה ---------- */
 let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#installBtn").hidden=false});
-$("#installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true};
+$("#installBtn").onclick=async()=>{if(!deferredPrompt)return;setBusy("מכין התקנה על הטלפון");deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
