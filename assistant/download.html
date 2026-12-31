@@ -7,7 +7,7 @@
 document.getElementById('b').onclick=async()=>{
  const st=document.getElementById('st');st.textContent='מכין את הקובץ…';
  try{
-  const t=await (await fetch('ravid-assistant.apk.b64')).text();
+  let t='';for(let i=1;i<=4;i++)t+=await (await fetch('ravid-assistant.apk.b64.'+i)).text();
   const bin=atob(t.trim());const bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
