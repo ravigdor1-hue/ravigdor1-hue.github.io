@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d47a1">
+<title>העוזר האישי של רביד</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--blue:#0d47a1;--blue2:#1976d2;--bg:#f4f6fb;--card:#fff;--txt:#16202e;--mut:#66788c;--ok:#1b8a4b;--bad:#c62828;--line:#e2e8f2}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:86px}
+header{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px rgba(20,40,80,.05)}
+.capture{display:flex;gap:8px}textarea{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;min-height:52px;resize:vertical}
+button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:#eef3fb;color:var(--blue)}button.small{padding:7px 10px;font-size:13px;border-radius:9px}
+#micBtn{font-size:22px;min-width:56px;background:#eef3fb;color:var(--blue)}
+#micBtn.rec{background:#fde8e8;color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#status{min-height:20px;font-size:13px;color:var(--mut);margin-top:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row label{font-size:13px;color:var(--mut)}
+select,input[type=text],input[type=number]{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px}
+.chip{display:inline-block;background:#eef3fb;color:var(--blue);border-radius:999px;padding:5px 10px;font-size:12px;margin:3px;cursor:pointer;border:1px solid var(--line)}
+nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:10px 2px;font-size:12px}
+nav button.on{color:var(--blue);font-weight:700;border-top:3px solid var(--blue)}
+.item{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:11px 0}
+.item:last-child{border-bottom:0}.item .grow{flex:1}.item small{color:var(--mut);display:block;margin-top:2px}
+.done .grow{text-decoration:line-through;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:22px 8px}
+.pos{color:var(--ok);font-weight:700}.neg{color:var(--bad);font-weight:700}
+.big{font-size:26px;font-weight:800}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+.note{font-size:13px;color:var(--mut);line-height:1.6}ol{line-height:1.9;padding-inline-start:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#eef3fb;border-radius:12px;padding:12px}
+.stat b{font-size:20px;display:block}.stat span{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><h1>העוזר האישי של רביד</h1><p>תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<main>
+<section class="card">
+  <div class="capture">
+    <textarea id="cap" placeholder="כתוב או הקלט משפט חופשי… למשל: תזכיר לי מחר ב־8 להתקשר / שילמתי 200 שקל על דלק / חשבונית ללקוח 1000 לפני מע״מ"></textarea>
+    <button id="micBtn" title="הקלטה בקול" aria-label="הקלטה בקול">🎤</button>
+  </div>
+  <div id="status"></div>
+  <div class="row" style="margin-top:6px">
+    <label>יישמר כ:</label>
+    <select id="kind">
+      <option value="reminder">תזכורת</option><option value="action">פעולה ל־Muse</option>
+      <option value="cashflow">תנועת תזרים</option><option value="invoice">חשבונית</option>
+    </select>
+    <button id="addBtn">הוסף</button>
+    <button id="installBtn" class="ghost" hidden>📲 התקן על הטלפון</button>
+  </div>
+  <div style="margin-top:8px">
+    <span class="chip" data-ex="תזכיר לי מחר ב־8 בבוקר להתקשר">דוגמה: תזכורת</span>
+    <span class="chip" data-ex="שילמתי 200 שקל על דלק">דוגמה: הוצאה</span>
+    <span class="chip" data-ex="קיבלתי 1500 שקל מלקוח">דוגמה: הכנסה</span>
+    <span class="chip" data-ex="חשבונית ללקוח על 1000 שקל לפני מע״מ">דוגמה: חשבונית</span>
+  </div>
+</section>
+<div id="view"></div>
+<section class="card">
+  <h2>התקנה על הטלפון</h2>
+  <ol>
+    <li>פותחים את הדף הזה ב־<b>Chrome</b> בטלפון.</li>
+    <li>לוחצים על תפריט שלוש הנקודות ⋮ בפינה.</li>
+    <li>בוחרים <b>התקנת האפליקציה</b> או <b>הוספה למסך הבית</b>.</li>
+    <li>מאשרים — האייקון יופיע על מסך הבית כמו אפליקציה רגילה.</li>
+  </ol>
+  <p class="note">אם מופיע כפתור "התקן על הטלפון" למעלה, אפשר ללחוץ עליו במקום. האפליקציה עובדת גם בלי אינטרנט אחרי הפתיחה הראשונה, וכל הנתונים נשמרים רק במכשיר הזה — לא בשרת ולא בקוד הציבורי.</p>
+</section>
+</main>
+<nav id="tabs">
+  <button data-tab="today" class="on">🏠 היום</button><button data-tab="reminders">⏰ תזכורות</button>
+  <button data-tab="actions">🤖 פעולות</button><button data-tab="cashflow">💰 תזרים</button>
+  <button data-tab="invoices">🧾 חשבוניות</button><button data-tab="learned">🧠 מה למדתי</button>
+</nav>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const KEY="ravid-assistant-v1";
+let db=JSON.parse(localStorage.getItem(KEY)||"null")||{reminders:[],actions:[],cashflow:[],invoices:[],learned:[],prefs:{},stats:{}};
+let tab="today";
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>(+n||0).toLocaleString("he-IL",{maximumFractionDigits:2})+" ₪";
+const todayStr=()=>new Date().toISOString().slice(0,10);
+
+/* ---------- מיון חכם מקומי ---------- */
+function parseAmount(t){const m=t.replace(/,/g,"").match(/(\d+(?:\.\d+)?)\s*(?:שקל|ש״ח|ש"ח|₪|אלף)?/);if(!m)return null;let n=+m[1];if(/אלף/.test(t.slice(m.index,m.index+14))&&n<100)n*=1000;return n}
+function classify(t){
+  const low=t.toLowerCase();
+  for(const k in db.prefs){if(low.includes(k))return db.prefs[k]}
+  if(/חשבונית/.test(low))return "invoice";
+  if(/שילמתי|קיבלתי|הוצאה|הכנסה|העברתי|נכנס|יצא|דלק|קניתי|מכרתי/.test(low)&&parseAmount(low))return "cashflow";
+  if(/תבצע|תבדוק|תשלח|תכתוב|תכין|תברר|תזמין|תבטל|תעדכן אותי|תחקור/.test(low))return "action";
+  return "reminder";
+}
+function parseWhen(t){
+  const d=new Date();let when=null;
+  if(/מחר/.test(t)){d.setDate(d.getDate()+1);when=d.toISOString().slice(0,10)}
+  else if(/היום/.test(t))when=todayStr();
+  const h=t.match(/(?:ב־|ב-|בשעה\s*)(\d{1,2})(?::(\d{2}))?/);
+  return {date:when,time:h?String(h[1]).padStart(2,"0")+":"+(h[2]||"00"):null};
+}
+function learnFrom(t,kind){
+  db.stats[kind]=(db.stats[kind]||0)+1;
+  const m=t.match(/(?:להתקשר ל|לדבר עם|לשלוח ל|לשאול את)\s*([\u0590-\u05FF]{2,})/);
+  if(m&&!db.learned.some(x=>x.text.includes(m[1]))){db.learned.push({id:Date.now(),text:"איש קשר מהשימוש: "+m[1],auto:true})}
+  save();
+}
+function addCapture(){
+  const t=$("#cap").value.trim();if(!t){setStatus("כתוב או הקלט משהו קודם 🙂");return}
+  const kind=$("#kind").value, amt=parseAmount(t), w=parseWhen(t), id=Date.now();
+  if(kind==="reminder")db.reminders.unshift({id,text:t,date:w.date,time:w.time,done:false});
+  else if(kind==="action")db.actions.unshift({id,text:t,done:false});
+  else if(kind==="cashflow"){
+    const income=/קיבלתי|הכנסה|נכנס|מכרתי/.test(t);
+    db.cashflow.unshift({id,text:t,amount:(income?1:-1)*Math.abs(amt||0),date:todayStr()});
+  }else{
+    const before=/לפני מע/.test(t), base=amt||0;
+    const net=before?base:base/1.18, total=before?base*1.18:base;
+    db.invoices.unshift({id,text:t,net:+net.toFixed(2),vat:+(total-net).toFixed(2),total:+total.toFixed(2),paid:false,date:todayStr()});
+  }
+  learnFrom(t,kind);$("#cap").value="";save();render();
+  setStatus("נשמר ✓ ("+({reminder:"תזכורת",action:"פעולה",cashflow:"תזרים",invoice:"חשבונית"}[kind])+")");
+}
+$("#cap").addEventListener("input",e=>{const t=e.target.value.trim();if(t)$("#kind").value=classify(t)});
+$("#kind").addEventListener("change",()=>{ // למידת העדפת מיון
+  const t=$("#cap").value.trim().split(/\s+/).slice(0,2).join(" ");
+  if(t.length>2){db.prefs[t.toLowerCase()]=$("#kind").value;save()}
+});
+$("#addBtn").onclick=addCapture;
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("#cap").value=c.dataset.ex;$("#kind").value=classify(c.dataset.ex);$("#cap").focus()});
+
+/* ---------- מיקרופון ---------- */
+function setStatus(s){$("#status").textContent=s}
+let rec=null,listening=false;
+$("#micBtn").onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){setStatus("הדפדפן לא תומך בהקלטה כאן — אפשר לדבר דרך המיקרופון של המקלדת, או להקליד.");return}
+  if(listening){rec.stop();return}
+  rec=new SR();rec.lang="he-IL";rec.interimResults=true;rec.continuous=false;
+  rec.onstart=()=>{listening=true;$("#micBtn").classList.add("rec");$("#micBtn").textContent="⏹";setStatus("🎤 מקליט… דבר עכשיו, לחיצה נוספת עוצרת")};
+  rec.onresult=e=>{let txt="";for(const r of e.results)txt+=r[0].transcript;$("#cap").value=txt;$("#kind").value=classify(txt)};
+  rec.onerror=e=>{
+    listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";
+    setStatus(e.error==="not-allowed"?"אין אישור גישה למיקרופון — אשר גישה בהגדרות הדפדפן, או הקלד.":"ההקלטה לא הצליחה ("+e.error+") — נסה שוב או הקלד.");
+  };
+  rec.onend=()=>{listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";if($("#cap").value.trim())setStatus("נקלט ✓ בדוק את הטקסט ולחץ הוסף")};
+  setStatus("מבקש אישור גישה למיקרופון…");
+  try{rec.start()}catch(err){setStatus("לא הצלחתי להתחיל הקלטה — נסה שוב או הקלד.")}
+};
+
+/* ---------- תצוגות ---------- */
+function itemRow(it,extra){
+  return `<div class="item ${it.done?"done":""}"><div class="grow">${esc(it.text)}${extra||""}</div></div>`;
+}
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  const v=$("#view");const month=todayStr().slice(0,7);
+  const monthFlow=db.cashflow.filter(x=>x.date.startsWith(month));
+  const bal=monthFlow.reduce((s,x)=>s+x.amount,0);
+  if(tab==="today"){
+    const open=db.reminders.filter(r=>!r.done), acts=db.actions.filter(a=>!a.done);
+    v.innerHTML=`<section class="card"><h2>היום</h2><div class="grid">
+      <div class="stat"><b>${open.length}</b><span>תזכורות פתוחות</span></div>
+      <div class="stat"><b>${acts.length}</b><span>פעולות ל־Muse</span></div>
+      <div class="stat"><b class="${bal>=0?"pos":"neg"}">${fmt(bal)}</b><span>מאזן תזרים החודש</span></div>
+      <div class="stat"><b>${db.invoices.filter(i=>!i.paid).length}</b><span>חשבוניות לא שולמו</span></div></div>
+      <h3>תזכורות פתוחות</h3>${open.length?open.slice(0,8).map(r=>itemRow(r,`<small>${r.date?esc(r.date):""} ${r.time?esc(r.time):""}</small>`)).join(""):'<div class="empty">אין תזכורות פתוחות 🎉</div>'}
+      </section>`;
+  }
+  else if(tab==="reminders"){
+    v.innerHTML=`<section class="card"><h2>תזכורות</h2>${db.reminders.length?db.reminders.map(r=>
+      `<div class="item ${r.done?"done":""}"><input type="checkbox" ${r.done?"checked":""} onchange="toggleDone('reminders',${r.id})">
+       <div class="grow">${esc(r.text)}<small>${r.date?esc(r.date):""} ${r.time?esc(r.time):""}</small></div>
+       <button class="ghost small" onclick="del('reminders',${r.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין תזכורות. כתוב למעלה "תזכיר לי…"</div>'}</section>`;
+  }
+  else if(tab==="actions"){
+    v.innerHTML=`<section class="card"><h2>פעולות ש־Muse יבצע עבורי</h2>
+      <p class="note">האפליקציה עצמה לא מבצעת — לוחצים "שלח ל־Muse" ובוחרים את הצ'אט עם Muse בוואטסאפ, או מעתיקים ומדביקים שם.</p>
+      ${db.actions.length?db.actions.map(a=>
+      `<div class="item ${a.done?"done":""}"><input type="checkbox" ${a.done?"checked":""} onchange="toggleDone('actions',${a.id})">
+       <div class="grow">${esc(a.text)}</div>
+       <button class="small" onclick="sendAction(${a.id})">שלח ל־Muse</button>
+       <button class="ghost small" onclick="copyAction(${a.id})">העתק</button>
+       <button class="ghost small" onclick="del('actions',${a.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין פעולות. כתוב למעלה "תבדוק לי…"</div>'}</section>`;
+  }
+  else if(tab==="cashflow"){
+    const inc=monthFlow.filter(x=>x.amount>0).reduce((s,x)=>s+x.amount,0);
+    const out=monthFlow.filter(x=>x.amount<0).reduce((s,x)=>s+x.amount,0);
+    v.innerHTML=`<section class="card"><h2>תזרים — החודש</h2><div class="grid">
+      <div class="stat"><b class="pos">${fmt(inc)}</b><span>הכנסות</span></div>
+      <div class="stat"><b class="neg">${fmt(out)}</b><span>הוצאות</span></div></div>
+      <p>מאזן: <span class="big ${bal>=0?"pos":"neg"}">${fmt(bal)}</span></p>
+      ${db.cashflow.length?db.cashflow.map(x=>
+      `<div class="item"><div class="grow">${esc(x.text)}<small>${esc(x.date)}</small></div>
+       <span class="${x.amount>=0?"pos":"neg"}">${fmt(x.amount)}</span>
+       <button class="ghost small" onclick="del('cashflow',${x.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין תנועות. כתוב למעלה "שילמתי…" או "קיבלתי…"</div>'}</section>`;
+  }
+  else if(tab==="invoices"){
+    v.innerHTML=`<section class="card"><h2>חשבוניות (מע״מ 18%)</h2>
+      ${db.invoices.length?db.invoices.map(i=>
+      `<div class="item"><div class="grow">${esc(i.text)}<small>לפני מע״מ ${fmt(i.net)} · מע״מ ${fmt(i.vat)} · ${esc(i.date)}</small></div>
+       <b>${fmt(i.total)}</b>
+       ${i.paid?'<span class="pos">שולם ✓</span>':`<button class="small" onclick="payInvoice(${i.id})">סמן שולם</button>`}
+       <button class="ghost small" onclick="del('invoices',${i.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין חשבוניות. כתוב למעלה "חשבונית ללקוח על…"</div>'}
+      <p class="note">סימון "שולם" מוסיף את הסכום אוטומטית לתזרים.</p></section>`;
+  }
+  else if(tab==="learned"){
+    const stats=Object.entries(db.stats).map(([k,n])=>({reminder:"תזכורות",action:"פעולות",cashflow:"תזרים",invoice:"חשבוניות"}[k]+": "+n)).join(" · ");
+    v.innerHTML=`<section class="card"><h2>🧠 מה למדתי עליך</h2>
+      <p class="note">הכלי לומד מהשימוש: שמות אנשי קשר, העדפות מיון והרגלי שימוש — הכול נשמר רק בטלפון הזה, ואפשר למחוק כל דבר.</p>
+      ${stats?`<p class="note">שימוש עד כה — ${esc(stats)}</p>`:""}
+      ${db.learned.length?db.learned.map(l=>
+      `<div class="item"><div class="grow">${esc(l.text)}${l.auto?"<small>נלמד אוטומטית מהשימוש</small>":""}</div>
+       <button class="ghost small" onclick="del('learned',${l.id})">מחק</button></div>`).join(""):'<div class="empty">עוד לא למדתי כלום — ככל שתשתמש, אלמד יותר.</div>'}
+      <div class="row" style="margin-top:10px"><input type="text" id="learnInput" placeholder="הוסף משהו שאזכור עליך…" style="flex:1">
+      <button onclick="addLearned()">הוסף</button></div></section>`;
+  }
+}
+window.toggleDone=(col,id)=>{const it=db[col].find(x=>x.id===id);if(it)it.done=!it.done;save();render()};
+window.del=(col,id)=>{db[col]=db[col].filter(x=>x.id!==id);save();render()};
+window.payInvoice=id=>{const i=db.invoices.find(x=>x.id===id);if(!i||i.paid)return;i.paid=true;
+  db.cashflow.unshift({id:Date.now(),text:"חשבונית שולמה: "+i.text,amount:i.total,date:todayStr()});save();render()};
+window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(a)location.href="https://wa.me/?text="+encodeURIComponent(a.text)};
+window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;
+  try{await navigator.clipboard.writeText(a.text);setStatus("הועתק ✓ הדבק בצ'אט עם Muse")}catch(e){setStatus("ההעתקה נכשלה — סמן והעתק ידנית: "+a.text)}};
+window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;db.learned.unshift({id:Date.now(),text:t});save();render()};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+render();
+
+/* ---------- התקנה ---------- */
+let deferredPrompt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#installBtn").hidden=false});
+$("#installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
