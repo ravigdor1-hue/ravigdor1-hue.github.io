@@ -48,11 +48,17 @@ nav button.on{color:#fff;font-weight:800;background:linear-gradient(180deg,rgba(
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f6f6f6;border:1px solid var(--line);border-inline-start:5px solid var(--red);border-radius:12px;padding:12px}
 .stat b{font-size:21px;display:block}.stat span{font-size:12px;color:var(--mut)}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.badge{display:inline-block;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:800;border:2px solid #141414}
+.badge.ok{background:#e7f6ec;color:var(--ok);border-color:var(--ok)}
+.badge.bad{background:#fdecec;color:var(--bad);border-color:var(--bad)}
+.badge.wait{background:#fff4e0;color:#8a5a00;border-color:#d99a00}
+.permBtns{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.permBtns button{flex:1;min-width:150px;font-size:16px;padding:14px}
 
 </style>
 </head>
 <body>
-<header><h1>העוזר האישי של רביד</h1><p data-version="v4-icon">תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header><h1>העוזר האישי של רביד</h1><p data-version="v5-permissions">תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card">
   <div class="capture">
@@ -74,6 +80,24 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
   </div>
 </section>
 <div id="view"></div>
+<section class="card" id="permCard">
+  <h2>🔔 הרשאות והתראות</h2>
+  <p class="note">כאן נותנים לעוזר רשות לשלוח לך פושים על תזכורות. בלי האישור הזה התזכורות נשמרות, אבל הטלפון לא יצפצף.</p>
+  <p>מצב ההתראות עכשיו: <span id="notifBadge" class="badge wait">בודק…</span></p>
+  <div class="permBtns">
+    <button id="notifBtn">🔔 אפשר התראות</button>
+    <button id="testNotifBtn" class="ghost">שלח התראת בדיקה</button>
+  </div>
+  <div id="permStatus" class="note" aria-live="polite"></div>
+  <h3>כדי שהפושים באמת יגיעו בזמן — כל הצעדים ברצף:</h3>
+  <ol>
+    <li>לחץ למעלה על <b>"אפשר התראות"</b> ואשר בחלון שהטלפון מציג.</li>
+    <li>לחץ על <b>"שלח התראת בדיקה"</b> וודא שהתראה קופצת.</li>
+    <li>בטל חיסכון סוללה: <b>הגדרות ← אפליקציות ← העוזר שלי</b> (ואם לא מופיע, <b>Chrome</b>) <b>← סוללה ← ללא הגבלה</b>.</li>
+    <li>ודא שהאפליקציה מותקנת על מסך הבית (הוראות במדור הבא), לא רק פתוחה כטאב בדפדפן.</li>
+  </ol>
+  <p class="note"><b>בכנות:</b> תזכורות עם פוש — כן, זה עובד מכאן. אבל שעון מעורר של הטלפון, אנשי קשר וקבצים לא נגישים לאפליקציית דפדפן, גם עם הרשאה — אנדרואיד לא מאפשר את זה. ואם האפליקציה סגורה לגמרי, אנדרואיד עלול לעכב התראה עד הפתיחה הבאה; ביטול חיסכון הסוללה למעלה מצמצם את זה מאוד.</p>
+</section>
 <section class="card">
   <h2>התקנה על הטלפון</h2>
   <ol>
@@ -133,11 +157,74 @@ function parseWhen(t){
   }
   return {date:when,time};
 }
-function notifyReminder(r){
-  if(!("Notification" in window))return;
-  const show=()=>{try{new Notification("⏰ תזכורת מהעוזר של רביד",{body:r.text,icon:"icon-192.png",tag:"rem-"+r.id})}catch(e){}};
-  if(Notification.permission==="granted")show();
+async function showPush(title,body,tag){
+  if(!("Notification" in window)||Notification.permission!=="granted")return false;
+  const opts={body,icon:"icon-192.png",badge:"icon-192.png",tag:tag||("push-"+Date.now()),dir:"rtl",lang:"he",vibrate:[200,100,200]};
+  try{
+    if("serviceWorker" in navigator){
+      const reg=await navigator.serviceWorker.ready;
+      await reg.showNotification(title,opts);return true;
+    }
+  }catch(e){}
+  try{new Notification(title,opts);return true}catch(e){return false}
 }
+function notifyReminder(r){showPush("⏰ תזכורת מהעוזר של רביד",r.text,"rem-"+r.id)}
+
+/* ---------- הרשאות והתראות ---------- */
+function notifState(){
+  if(!("Notification" in window))return "unsupported";
+  return Notification.permission; // granted | denied | default
+}
+function renderNotifState(msg){
+  const badge=$("#notifBadge"),btn=$("#notifBtn"),st=$("#permStatus");
+  if(!badge)return;
+  const s=notifState();
+  const map={granted:["ok","מאושר ✓ הפושים פעילים"],denied:["bad","חסום ✗ צריך לשחרר בהגדרות"],default:["wait","טרם נשאל — לחץ \"אפשר התראות\""],unsupported:["bad","הדפדפן לא תומך בהתראות"]};
+  badge.className="badge "+map[s][0];badge.textContent=map[s][1];
+  btn.disabled=(s==="granted"||s==="unsupported");
+  btn.textContent=s==="granted"?"🔔 ההתראות מאושרות ✓":s==="denied"?"🔔 ההתראות חסומות — שחרר בהגדרות":"🔔 אפשר התראות";
+  if(msg!==undefined)st.textContent=msg;
+}
+$("#notifBtn").onclick=async()=>{
+  const s=notifState();
+  if(s==="unsupported"){renderNotifState("הדפדפן הזה לא תומך בהתראות. פתח את האפליקציה ב־Chrome.");return}
+  if(s==="denied"){renderNotifState("ההתראות חסומות. לשחרור, כל הצעדים ברצף: הגדרות ← אפליקציות ← העוזר שלי (או Chrome) ← התראות ← אפשר. אחר כך חזור לכאן ולחץ שוב.");return}
+  if(s==="granted"){renderNotifState("כבר מאושר ✓ שלח התראת בדיקה כדי לוודא.");return}
+  setBusy("מבקש אישור התראות מהטלפון");
+  renderNotifState("מחכה לאישור שלך בחלון של הטלפון…");
+  try{
+    const res=await Notification.requestPermission();
+    if(res==="granted"){
+      renderNotifState("אושר ✓ שולח התראת בדיקה כדי לוודא שזה עובד…");
+      const ok=await showPush("🔔 העוזר של רביד","ההתראות עובדות ✓ תזכורות יגיעו ככה כפוש.","test-"+Date.now());
+      renderNotifState(ok?"אושר ✓ התראת הבדיקה נשלחה — אם לא ראית אותה, בדוק חיסכון סוללה לפי הצעדים למטה.":"אושר, אבל הבדיקה לא הוצגה. נסה את כפתור הבדיקה שוב.");
+      setStatus("ההתראות אושרו ✓");
+    }else if(res==="denied"){
+      renderNotifState("נדחה. בלי אישור לא יהיו פושים. לשחרור: הגדרות ← אפליקציות ← העוזר שלי (או Chrome) ← התראות ← אפשר.");
+      setStatus("ההתראות נדחו — אפשר לשחרר בהגדרות");
+    }else{
+      renderNotifState("החלון נסגר בלי בחירה. לחץ שוב על \"אפשר התראות\" ואשר.");
+      setStatus("עוד לא אושרו התראות");
+    }
+  }catch(e){
+    renderNotifState("משהו השתבש בבקשת האישור. נסה שוב, או אשר דרך הגדרות ← אפליקציות ← העוזר שלי ← התראות.");
+    setStatus("בקשת ההתראות נכשלה");
+  }
+  scheduleReminders();
+};
+$("#testNotifBtn").onclick=async()=>{
+  const s=notifState();
+  if(s!=="granted"){
+    renderNotifState(s==="denied"?"קודם צריך לשחרר את החסימה: הגדרות ← אפליקציות ← העוזר שלי (או Chrome) ← התראות ← אפשר.":"קודם לחץ על \"אפשר התראות\" ואשר, אחר כך שלח בדיקה.");
+    setStatus("אין עדיין אישור התראות");
+    return;
+  }
+  setBusy("שולח התראת בדיקה");
+  renderNotifState("שולח התראת בדיקה…");
+  const ok=await showPush("🔔 בדיקה מהעוזר של רביד","אם אתה רואה את זה — הפושים עובדים ✓","test-"+Date.now());
+  renderNotifState(ok?"נשלחה ✓ אם לא קפצה התראה, כנראה חיסכון סוללה חוסם — עשה את צעד 3 למטה.":"השליחה נכשלה. סגור ופתח את האפליקציה ונסה שוב.");
+  setStatus(ok?"התראת הבדיקה נשלחה ✓":"התראת הבדיקה נכשלה");
+};
 function scheduleReminders(){
   const now=Date.now();
   db.reminders.filter(r=>!r.done&&r.date&&r.time&&!r.notified).forEach(r=>{
@@ -163,7 +250,7 @@ function doAddCapture(forcedKind){
   if(kind==="reminder"){
     db.reminders.unshift({id,text:t,date:w.date,time:w.time,done:false,notified:false});
     result="⏰ נקבעה תזכורת"+(w.date?" ל־"+w.date.split("-").reverse().join("/"):"")+(w.time?" בשעה "+w.time:"")+" — בלי אישור, כבר בפנים";
-    if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().then(()=>scheduleReminders());
+    if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().then(()=>{renderNotifState();scheduleReminders()});
   }
   else if(kind==="action"){db.actions.unshift({id,text:t,done:false});result="🤖 הפעולה נוצרה ומוכנה — לחיצה אחת על \"שלח ל־Muse\" בוואטסאפ (הדפדפן לא שולח לבד)";tab="actions"}
   else if(kind==="cashflow"){
@@ -300,7 +387,9 @@ window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;
   try{await navigator.clipboard.writeText(a.text);setStatus("הועתק ✓ הדבק בצ'אט עם Muse")}catch(e){setStatus("ההעתקה נכשלה — סמן והעתק ידנית: "+a.text)}};
 window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;setBusy("לומד וזוכר");db.learned.unshift({id:Date.now(),text:t});save();setTimeout(()=>{render();setStatus("זכרתי ✓")},400)};
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;setBusy("טוען");setTimeout(()=>{render();setStatus("")},220)});
-render();scheduleReminders();setInterval(scheduleReminders,30000);
+render();renderNotifState();scheduleReminders();setInterval(scheduleReminders,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderNotifState();scheduleReminders()}});
+addEventListener("focus",()=>{renderNotifState();scheduleReminders()});
 
 /* ---------- התקנה ---------- */
 let deferredPrompt=null;
