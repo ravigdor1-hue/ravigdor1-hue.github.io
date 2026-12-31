@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0a0a0a">
 <title>העוזר האישי של רביד</title>
 <link rel="manifest" href="manifest.webmanifest">
+
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -61,7 +62,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v13-muse-chat-1.8"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.8</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v14-native-fix-1.9"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.9</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card" id="captureCard">
   <div class="capture">
@@ -74,7 +75,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
     <button id="installBtn" class="ghost" hidden>📲 התקן על הטלפון</button>
   </div>
   <div id="undoBar" class="row" style="margin-top:8px" hidden></div>
-  <p class="note">בלי אישורים: כותבים או מדברים, לוחצים פעם אחת — והכלי מחליט לבד לאן זה שייך ומבצע מיד. טעות? יש ביטול ותיקון אחרי מעשה. פעולה שדורשת את Muse תהיה מוכנה לשליחה בלחיצה אחת לוואטסאפ, כי הדפדפן לא יכול לשלוח הודעה לבד.</p>
+  <p class="note" id="captureNote">בלי אישורים: כותבים או מדברים, לוחצים פעם אחת — והכלי מחליט לבד לאן זה שייך ומבצע מיד. טעות? יש ביטול ותיקון אחרי מעשה. פעולה שדורשת את Muse תהיה מוכנה לשליחה בלחיצה אחת לוואטסאפ, כי הדפדפן לא יכול לשלוח הודעה לבד.</p>
   <div style="margin-top:8px">
     <span class="chip" data-ex="תזכיר לי מחר ב־8 בבוקר להתקשר">דוגמה: תזכורת</span>
     <span class="chip" data-ex="שילמתי 200 שקל על דלק">דוגמה: הוצאה</span>
@@ -87,21 +88,21 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 <div id="moreExtras" hidden>
 <section class="card" id="permCard">
   <h2>🔔 הרשאות והתראות</h2>
-  <p class="note">כאן נותנים לעוזר רשות לשלוח לך פושים על תזכורות. בלי האישור הזה התזכורות נשמרות, אבל הטלפון לא יצפצף.</p>
+  <p class="note" id="permIntro">כאן נותנים לעוזר רשות לשלוח לך פושים על תזכורות. בלי האישור הזה התזכורות נשמרות, אבל הטלפון לא יצפצף.</p>
   <p>מצב ההתראות עכשיו: <span id="notifBadge" class="badge wait">בודק…</span></p>
   <div class="permBtns">
     <button id="notifBtn">🔔 אפשר התראות</button>
     <button id="testNotifBtn" class="ghost">שלח התראת בדיקה</button>
   </div>
   <div id="permStatus" class="note" aria-live="polite"></div>
-  <h3>כדי שהפושים באמת יגיעו בזמן — כל הצעדים ברצף:</h3>
+  <div id="pwaPermHelp"><h3>כדי שהפושים באמת יגיעו בזמן — כל הצעדים ברצף:</h3>
   <ol>
     <li>לחץ למעלה על <b>"אפשר התראות"</b> ואשר בחלון שהטלפון מציג.</li>
     <li>לחץ על <b>"שלח התראת בדיקה"</b> וודא שהתראה קופצת.</li>
     <li>בטל חיסכון סוללה: <b>הגדרות ← אפליקציות ← העוזר שלי</b> (ואם לא מופיע, <b>Chrome</b>) <b>← סוללה ← ללא הגבלה</b>.</li>
     <li>ודא שהאפליקציה מותקנת על מסך הבית (הוראות במדור הבא), לא רק פתוחה כטאב בדפדפן.</li>
   </ol>
-  <p class="note"><b>בכנות:</b> תזכורות עם פוש — כן, זה עובד מכאן. אבל שעון מעורר של הטלפון, אנשי קשר וקבצים לא נגישים לאפליקציית דפדפן, גם עם הרשאה — אנדרואיד לא מאפשר את זה. ואם האפליקציה סגורה לגמרי, אנדרואיד עלול לעכב התראה עד הפתיחה הבאה; ביטול חיסכון הסוללה למעלה מצמצם את זה מאוד.</p>
+  <p class="note"><b>בכנות:</b> תזכורות עם פוש — כן, זה עובד מכאן. אבל שעון מעורר של הטלפון, אנשי קשר וקבצים לא נגישים לאפליקציית דפדפן, גם עם הרשאה — אנדרואיד לא מאפשר את זה. ואם האפליקציה סגורה לגמרי, אנדרואיד עלול לעכב התראה עד הפתיחה הבאה; ביטול חיסכון הסוללה למעלה מצמצם את זה מאוד.</p></div>
 </section>
 <section class="card" id="musePhoneCard">
   <h2>💬 מספר הוואטסאפ של Muse</h2>
@@ -111,14 +112,14 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
   <button id="musePhoneSave">שמור מספר</button><button class="ghost" id="musePhoneClear">מחק</button></div>
   <p class="note" id="musePhoneState"></p>
 </section>
-<section class="card">
+<section class="card" id="engineCard">
   <h2>🧭 נתב מנועים</h2>
   <p class="note">העוזר מנתב לבד: תזכורות, שעון, תזרים וחשבוניות במנוע המקומי בטלפון, מיד ובלי עלות. פעולות שדורשות חיבורים (מייל, יומן, חבילות, אנשים) הולכות ל־Muse בוואטסאפ בלחיצה אחת. שאלות כלליות יכולות ללכת למנוע AI ישיר אם תזין מפתח — אופציונלי, כבוי כברירת מחדל, המפתח נשמר רק בטלפון הזה ועלול לעלות כסף לפי ספק ה־API. בלי מפתח, שאלות הולכות ל־Muse.</p>
   <div class="row"><select id="aiProvider" style="flex:1;font-size:16px;padding:13px"><option value="gemini">Gemini</option><option value="claude">Claude</option></select></div>
   <div class="row" style="margin-top:8px"><input type="password" id="aiKey" placeholder="מפתח API (אופציונלי)" style="flex:1" autocomplete="off">
   <button id="aiSave">שמור מפתח</button><button class="ghost" id="aiClear">מחק</button></div>
   <p class="note" id="aiState"></p>
-  <h2>התקנה על הטלפון</h2>
+  <div id="installHelp"><h2>התקנה על הטלפון</h2>
   <p class="note">גרסת האפליקציה האמיתית (APK) עם הרשאות מלאות, קישור קבוע שלא פג:</p>
   <p><a href="https://ravigdor1-hue.github.io/assistant/download.html" style="color:#ff3b47;font-weight:700">⬇️ הורד גרסה עדכנית של האפליקציה</a></p>
   <ol>
@@ -127,7 +128,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
     <li>בוחרים <b>התקנת האפליקציה</b> או <b>הוספה למסך הבית</b>.</li>
     <li>מאשרים — האייקון יופיע על מסך הבית כמו אפליקציה רגילה.</li>
   </ol>
-  <p class="note">אם מופיע כפתור "התקן על הטלפון" למעלה, אפשר ללחוץ עליו במקום. האפליקציה עובדת גם בלי אינטרנט אחרי הפתיחה הראשונה, וכל הנתונים נשמרים רק במכשיר הזה — לא בשרת ולא בקוד הציבורי.</p>
+  <p class="note">אם מופיע כפתור "התקן על הטלפון" למעלה, אפשר ללחוץ עליו במקום. האפליקציה עובדת גם בלי אינטרנט אחרי הפתיחה הראשונה, וכל הנתונים נשמרים רק במכשיר הזה — לא בשרת ולא בקוד הציבורי.</p></div>
 </section>
 </div>
 </main>
@@ -494,6 +495,101 @@ let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(!deferredPrompt)return;setBusy("מכין התקנה על הטלפון");deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true};
 if("serviceWorker" in navigator){let _reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(_reloaded)return;_reloaded=true;location.reload()});navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{})}
+</script>
+
+<script>
+/* ===== גשר native (APK) ===== */
+(function(){
+  if(!window.AndroidAssistant)return;
+  const A=window.AndroidAssistant;
+  const isAlarm=t=>/שעון מעורר|להעיר|השכמה|תעיר אותי/.test(t);
+  // זו האפליקציה האמיתית (APK), לא דפדפן: מסתירים את כל ממשק הדפדפן
+  // (הוראות Chrome/התקנה/פוש של דפדפן) ומציגים רק ממשק native אמיתי.
+  document.body.classList.add('native-app');
+  const hide=id=>{const el=document.querySelector(id);if(el)el.style.setProperty('display','none','important')};
+  hide('#pwaPermHelp');hide('#installHelp');hide('#installBtn');
+  const intro=document.querySelector('#permIntro');
+  if(intro)intro.textContent='זו האפליקציה האמיתית בטלפון: התזכורות מצפצפות ורוטטות במסך מלא עד שתשתיק, גם כשהאפליקציה סגורה. כאן בודקים הרשאות, בוחרים שעון מעורר ובודקים אזעקה.';
+  const capNote=document.querySelector('#captureNote');
+  if(capNote)capNote.textContent='בלי אישורים: כותבים או מדברים, לוחצים פעם אחת — והכלי מחליט לבד לאן זה שייך ומבצע מיד. טעות? יש ביטול ותיקון אחרי מעשה. פעולה שדורשת את Muse תיפתח בלחיצה אחת ישירות בצ\'אט איתו בוואטסאפ.';
+  // בורר אפליקציית שעון מעורר + אשר הכל
+  const card=document.querySelector('#permCard');
+  const box=document.createElement('div');
+  box.innerHTML=`
+    <h3>⏰ אפליקציית שעון מעורר</h3>
+    <p class="note">בחר איזו אפליקציה תטפל בשעון מעורר (למשל MyAlarm שלך), או שהעוזר עצמו יצפצף. הבחירה נשמרת. כשנקבע שעון מעורר הוא נשלח לאפליקציה שבחרת, ובנוסף נקבעת התראת גיבוי מהעוזר. תזכורות רגילות תמיד מהעוזר, בדיוק בזמן, גם כשהאפליקציה סגורה.</p>
+    <div class="row"><select id="alarmAppSel" style="flex:1;font-size:16px;padding:13px"></select></div>
+    <div class="permBtns">
+      <button id="testAlarmBtn" class="ghost">⏰ שעון בדיקה לעוד דקה</button>
+      <button id="approveAllBtn">✓ אשר הכל</button>
+      <button id="testRingingBtn">🔔 בדוק אזעקה מצפצפת (10 שניות)</button>
+      <button id="notifSettingsBtn" class="ghost">⚙️ הגדרות התראות בטלפון</button>
+    </div>
+    <div id="nativePerms" class="note"></div>`;
+  card.appendChild(box);
+  const sel=box.querySelector('#alarmAppSel');
+  function fillApps(){
+    let apps=[];try{apps=JSON.parse(A.getAlarmApps())}catch(e){}
+    const chosen=A.getChosenAlarmApp();
+    sel.innerHTML='<option value="self">העוזר עצמו (התראה עם צליל ורטט)</option>'+
+      apps.map(a=>`<option value="${a.pkg}">${a.label}</option>`).join('');
+    sel.value=[...sel.options].some(o=>o.value===chosen)?chosen:'self';
+    if(!apps.length)box.querySelector('#nativePerms').textContent='לא נמצאו אפליקציות שעון נוספות בטלפון — העוזר עצמו יטפל בשעון המעורר.';
+  }
+  sel.onchange=()=>{A.setAlarmApp(sel.value);setStatus('אפליקציית השעון נשמרה ✓')};
+  box.querySelector('#testAlarmBtn').onclick=()=>{setBusy('קובע שעון בדיקה');A.testAlarm();setStatus('שעון בדיקה נקבע לעוד דקה ⏰')};
+  box.querySelector('#testRingingBtn').onclick=()=>{A.testRinging();setStatus('אזעקת בדיקה בעוד 10 שניות — היא תצפצף עד שתלחץ השתק ⏰')};
+  box.querySelector('#notifSettingsBtn').onclick=()=>{A.openNotificationSettings()};
+  box.querySelector('#approveAllBtn').onclick=()=>{setBusy('מבקש את כל ההרשאות');A.requestAllPermissions()};
+  function renderNative(){
+    let st={};try{st=JSON.parse(A.permissionStatus())}catch(e){}
+    const names={POST_NOTIFICATIONS:'התראות',RECORD_AUDIO:'מיקרופון',READ_CONTACTS:'אנשי קשר',READ_CALENDAR:'יומן',CAMERA:'מצלמה',ACCESS_FINE_LOCATION:'מיקום',READ_MEDIA_IMAGES:'תמונות וקבצים',EXACT_ALARM:'שעון מדויק',BATTERY_UNRESTRICTED:'ללא חיסכון סוללה'};
+    const parts=Object.keys(names).filter(k=>k in st).map(k=>(st[k]?'✓ ':'✗ ')+names[k]);
+    box.querySelector('#nativePerms').textContent='מצב הרשאות: '+parts.join(' · ')+((st.NOTIFICATIONS_ENABLED===false||st.CHANNEL_IMPORTANCE===0)?' — ⚠️ ההתראות מושתקות בהגדרות הטלפון! לחץ "הגדרות התראות בטלפון", בחר "תזכורות מצלצלות" ואפשר צליל ורטט.':'');
+    const badge=document.querySelector('#notifBadge');
+    const muted=(st.NOTIFICATIONS_ENABLED===false||st.CHANNEL_IMPORTANCE===0);
+    if(badge){const ok=st.POST_NOTIFICATIONS!==false&&!muted;
+      badge.className='badge '+(ok?'ok':'bad');
+      badge.textContent=ok?'מאושר ✓ התזכורות מצפצפות':(muted?'מושתק בהגדרות הטלפון ✗':'חסום ✗ לחץ "אשר הכל"');}
+    const btn=document.querySelector('#notifBtn');
+    if(btn){btn.disabled=false;btn.textContent='✓ אשר הכל';}
+    const tb=document.querySelector('#testNotifBtn');
+    if(tb){tb.disabled=false;tb.textContent='🔔 שלח התראת בדיקה מצלצלת';}
+    const ps=document.querySelector('#permStatus');
+    if(ps&&!ps.dataset.keep)ps.textContent=muted?'ההתראות מושתקות בהגדרות הטלפון — לחץ "הגדרות התראות בטלפון" ואפשר צליל ורטט ל"תזכורות מצלצלות".':'הכול מחובר: אזעקה מצפצפת עד השתקה, שעון מדויק, ומרכז התראות במסך הבית.';
+  }
+  // קריטי: renderNotifState של הדפדפן לא ידרוס יותר את המצב ב-APK
+  // (הוא נקרא בכל focus/visibility והציג "הדפדפן לא תומך בהתראות").
+  window.renderNotifState=function(msg){renderNative();
+    if(msg!==undefined){const ps=document.querySelector('#permStatus');
+      if(ps){ps.dataset.keep='1';ps.textContent=msg;setTimeout(()=>{delete ps.dataset.keep;renderNative()},6000)}}};
+  window.__nativePermsChanged=()=>{renderNative();fillApps()};
+  document.querySelector('#notifBtn').onclick=()=>{setBusy('מבקש את כל ההרשאות');A.requestAllPermissions()};
+  document.querySelector('#testNotifBtn').onclick=()=>{A.testNotification();setStatus('התראת בדיקה נשלחה ✓')};
+  // מיקרופון native עם זיהוי דיבור בעברית
+  const mic=document.querySelector('#micBtn');
+  mic.onclick=()=>{mic.classList.add('rec');mic.innerHTML='<span class="stopSq" aria-hidden="true"></span>';setBusy('מקליט, דבר עכשיו');A.startSpeech()};
+  window.__nativeSpeech=t=>{
+    mic.classList.remove('rec');mic.textContent='🎤';
+    const cap=document.querySelector('#cap');cap.value=t;
+    setStatus('נקלט ✓ מבצע אוטומטית');
+    addCapture();
+  };
+  window.__nativeSpeechError=()=>{mic.classList.remove('rec');mic.textContent='🎤';setStatus('לא נקלט דיבור, נסה שוב או הקלד')};
+  // תזכורות native מדויקות במקום טיימר דפדפן
+  const origSchedule=scheduleReminders;
+  scheduleReminders=function(){
+    const now=Date.now();
+    db.reminders.filter(r=>!r.done&&r.date&&r.time).forEach(r=>{
+      const at=new Date(r.date+'T'+r.time+':00').getTime();
+      if(at>now)A.scheduleReminder(r.id,r.text,at,isAlarm(r.text));
+    });
+  };
+  window.syncNativeNotifications=function(){try{JSON.parse(A.getNativeNotifications()).forEach(n=>{addNotification(n.id,n.title,n.body,n.at);const x=db.notifications.find(y=>String(y.id)===String(n.id));if(x&&n.read)x.read=true});save();if(tab==='home')render()}catch(e){}};
+  fillApps();renderNative();scheduleReminders();syncNativeNotifications();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderNative();syncNativeNotifications()}});
+  addEventListener('focus',()=>{renderNative();syncNativeNotifications()});
+})();
 </script>
 </body>
 </html>
