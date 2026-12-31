@@ -162,13 +162,15 @@ function musePhone(){const d=normalizePhone(db.settings.musePhone);return d.leng
 
 /* ---------- מיון חכם מקומי ---------- */
 function parseAmount(t){const m=t.replace(/,/g,"").match(/(\d+(?:\.\d+)?)\s*(?:שקל|ש״ח|ש"ח|₪|אלף)?/);if(!m)return null;let n=+m[1];if(/אלף/.test(t.slice(m.index,m.index+14))&&n<100)n*=1000;return n}
+function cashflowPrefix(t){const m=String(t||"").trim().replace(/^[\s.,:;!?\-–—]+/,"").match(/^(הכנסה|הוצאה)(?=$|[\s:：,\-–—0-9])/);return m?m[1]:null}
 function classify(t){
   const low=t.toLowerCase();
+  if(cashflowPrefix(t))return "cashflow";
   // "תזכיר לי" תמיד תזכורת, גם אם יש בה פועל פעולה
   if(/תזכיר|תזכורת|להזכיר|אל תשכח|לא לשכוח/.test(low))return "reminder";
   for(const k in db.prefs){if(low.includes(k))return db.prefs[k]}
   if(/חשבונית/.test(low))return "invoice";
-  if(/שילמתי|קיבלתי|הוצאה|הכנסה|העברתי|נכנס|יצא|דלק|קניתי|מכרתי|הרווחתי|שולם לי/.test(low)&&parseAmount(low))return "cashflow";
+  if(/שילמתי|קיבלתי|העברתי|נכנס|יצא|דלק|קניתי|מכרתי|הרווחתי|שולם לי/.test(low)&&parseAmount(low))return "cashflow";
   if(/מייל|יומן|חבילה|משלוח|אליאקספרס|aliexpress|וואטסאפ|לשלוח ל|תשלח ל|תתקשר|פייסבוק|בנק|חשבון הבנק/.test(low))return "action";
   if(/תבצע|תבדוק|תשלח|תכתוב|תכין|תברר|תזמין|תבטל|תעדכן אותי|תחקור|תמצא|תחפש|תשווה/.test(low))return "action";
   if(/\?|מה זה|איך|למה|כמה עולה|תסביר|מה דעתך|תמליץ|תרגם|תסכם/.test(low))return "question";
@@ -297,7 +299,7 @@ function doAddCapture(forcedKind){
     result="🤖 "+ENGINE_HE.muse+" — שאלה כללית, ואין מפתח AI בהגדרות, אז Muse יענה בוואטסאפ";tab="actions";
   }
   else if(kind==="cashflow"){
-    const income=/קיבלתי|הכנסה|נכנס|מכרתי|הרווחתי|שולם לי/.test(t);
+    const prefix=cashflowPrefix(t);const income=prefix?prefix==="הכנסה":/קיבלתי|נכנס|מכרתי|הרווחתי|שולם לי/.test(t);if(prefix)tab="cashflow";
     db.cashflow.unshift({id,text:t,amount:(income?1:-1)*Math.abs(amt||0),date:todayStr()});
     result=(income?"💰 נרשמה הכנסה ":"💸 נרשמה הוצאה ")+fmt(Math.abs(amt||0))+" בתזרים";
   }else{
