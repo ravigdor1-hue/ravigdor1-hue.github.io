@@ -1,4 +1,4 @@
-const CACHE="ravid-assistant-v12-whatsapp-1.7";
+const CACHE="ravid-assistant-v13-muse-chat-1.8";
 try{importScripts("./icons-192.js","./icons-512.js","./icons-maskable.js")}catch(e){}
 const ICONS={"icon-192.png":typeof ICON_192!=="undefined"?ICON_192:null,"icon-512.png":typeof ICON_512!=="undefined"?ICON_512:null,"icon-maskable-512.png":typeof ICON_MASKABLE!=="undefined"?ICON_MASKABLE:null};
 const ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./icons-192.js","./icons-512.js","./icons-maskable.js"];
