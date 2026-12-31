@@ -1,4 +1,4 @@
-const CACHE="ravid-assistant-v4-icon";
+const CACHE="ravid-assistant-v5-permissions";
 try{importScripts("./icons-192.js","./icons-512.js","./icons-maskable.js")}catch(e){}
 const ICONS={"icon-192.png":typeof ICON_192!=="undefined"?ICON_192:null,"icon-512.png":typeof ICON_512!=="undefined"?ICON_512:null,"icon-maskable-512.png":typeof ICON_MASKABLE!=="undefined"?ICON_MASKABLE:null};
 const ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./icons-192.js","./icons-512.js","./icons-maskable.js"];
@@ -20,4 +20,11 @@ self.addEventListener("fetch",e=>{
   e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{
     const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return res;
   }).catch(()=>caches.match("./index.html"))));
+});
+self.addEventListener("notificationclick",e=>{
+  e.notification.close();
+  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{
+    for(const c of cs){if("focus" in c)return c.focus()}
+    if(clients.openWindow)return clients.openWindow("./index.html");
+  }));
 });
