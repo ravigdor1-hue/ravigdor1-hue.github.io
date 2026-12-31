@@ -24,7 +24,8 @@ button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:lin
 button:active{transform:scale(.97)}button:disabled{opacity:.55}
 button.ghost{background:#fff;color:#141414;border:2px solid #141414;box-shadow:none}button.small{padding:8px 11px;font-size:13px;border-radius:9px}
 #micBtn{font-size:34px;width:76px;min-width:76px;align-self:stretch;background:linear-gradient(160deg,var(--red2),#b3000d);color:#fff;border:0;border-radius:16px;box-shadow:0 6px 18px rgba(227,6,19,.4);display:flex;align-items:center;justify-content:center}
-#micBtn.rec{background:linear-gradient(160deg,#7a0008,#c4000f);animation:pulse 1s ease-in-out infinite}
+#micBtn.rec{background:linear-gradient(160deg,#000,#3d0005);border:3px solid var(--red);animation:pulse 1s ease-in-out infinite}
+.stopSq{display:block;width:28px;height:28px;background:#fff;border:4px solid var(--red);border-radius:6px;box-shadow:0 0 0 3px #000}
 @keyframes pulse{50%{transform:scale(1.05);box-shadow:0 0 0 10px rgba(227,6,19,.25)}}
 #status{min-height:26px;font-size:15px;color:#333;margin-top:10px;display:flex;align-items:center;gap:9px;font-weight:600}
 .spinner{width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:3px solid #f3c2c6;border-top-color:var(--red);animation:spin .7s linear infinite}
@@ -60,7 +61,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v10-design-1.5"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.5</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v11-stop-1.6"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.6</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card" id="captureCard">
   <div class="capture">
@@ -353,7 +354,7 @@ $("#micBtn").onclick=()=>{
   if(!SR){setStatus("הדפדפן לא תומך בהקלטה כאן — אפשר לדבר דרך המיקרופון של המקלדת, או להקליד.");return}
   if(listening){rec.stop();return}
   rec=new SR();rec.lang="he-IL";rec.interimResults=true;rec.continuous=false;
-  rec.onstart=()=>{listening=true;$("#micBtn").classList.add("rec");$("#micBtn").textContent="⏹︎";setBusy("🎤 מקליט ומתמלל — דבר עכשיו, לחיצה נוספת עוצרת")};
+  rec.onstart=()=>{listening=true;$("#micBtn").classList.add("rec");$("#micBtn").innerHTML='<span class="stopSq" aria-hidden="true"></span>';setBusy("🎤 מקליט ומתמלל — דבר עכשיו, לחיצה נוספת עוצרת")};
   rec.onresult=e=>{let txt="";for(const r of e.results)txt+=r[0].transcript;$("#cap").value=txt;setBusy("מתמלל וממיין את מה שאמרת")};
   rec.onerror=e=>{
     listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";
