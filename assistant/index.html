@@ -51,7 +51,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header><h1>העוזר האישי של רביד</h1><p data-version="v2-black-red">תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header><h1>העוזר האישי של רביד</h1><p data-version="v3-auto">תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card">
   <div class="capture">
@@ -60,14 +60,11 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
   </div>
   <div id="status"></div>
   <div class="row" style="margin-top:6px">
-    <label>יישמר כ:</label>
-    <select id="kind">
-      <option value="reminder">תזכורת</option><option value="action">פעולה ל־Muse</option>
-      <option value="cashflow">תנועת תזרים</option><option value="invoice">חשבונית</option>
-    </select>
-    <button id="addBtn">הוסף</button>
+    <button id="addBtn" style="flex:1;font-size:18px;padding:15px">▶ בצע אוטומטית</button>
     <button id="installBtn" class="ghost" hidden>📲 התקן על הטלפון</button>
   </div>
+  <div id="undoBar" class="row" style="margin-top:8px" hidden></div>
+  <p class="note">בלי אישורים: כותבים או מדברים, לוחצים פעם אחת — והכלי מחליט לבד לאן זה שייך ומבצע מיד. טעות? יש ביטול ותיקון אחרי מעשה. פעולה שדורשת את Muse תהיה מוכנה לשליחה בלחיצה אחת לוואטסאפ, כי הדפדפן לא יכול לשלוח הודעה לבד.</p>
   <div style="margin-top:8px">
     <span class="chip" data-ex="תזכיר לי מחר ב־8 בבוקר להתקשר">דוגמה: תזכורת</span>
     <span class="chip" data-ex="שילמתי 200 שקל על דלק">דוגמה: הוצאה</span>
@@ -107,18 +104,46 @@ const todayStr=()=>new Date().toISOString().slice(0,10);
 function parseAmount(t){const m=t.replace(/,/g,"").match(/(\d+(?:\.\d+)?)\s*(?:שקל|ש״ח|ש"ח|₪|אלף)?/);if(!m)return null;let n=+m[1];if(/אלף/.test(t.slice(m.index,m.index+14))&&n<100)n*=1000;return n}
 function classify(t){
   const low=t.toLowerCase();
+  // "תזכיר לי" תמיד תזכורת, גם אם יש בה פועל פעולה
+  if(/תזכיר|תזכורת|להזכיר|אל תשכח|לא לשכוח/.test(low))return "reminder";
   for(const k in db.prefs){if(low.includes(k))return db.prefs[k]}
   if(/חשבונית/.test(low))return "invoice";
-  if(/שילמתי|קיבלתי|הוצאה|הכנסה|העברתי|נכנס|יצא|דלק|קניתי|מכרתי/.test(low)&&parseAmount(low))return "cashflow";
-  if(/תבצע|תבדוק|תשלח|תכתוב|תכין|תברר|תזמין|תבטל|תעדכן אותי|תחקור/.test(low))return "action";
+  if(/שילמתי|קיבלתי|הוצאה|הכנסה|העברתי|נכנס|יצא|דלק|קניתי|מכרתי|הרווחתי|שולם לי/.test(low)&&parseAmount(low))return "cashflow";
+  if(/תבצע|תבדוק|תשלח|תכתוב|תכין|תברר|תזמין|תבטל|תעדכן אותי|תחקור|תמצא|תחפש|תשווה/.test(low))return "action";
+  if(parseWhen(low).time||parseWhen(low).date)return "reminder";
   return "reminder";
 }
 function parseWhen(t){
   const d=new Date();let when=null;
-  if(/מחר/.test(t)){d.setDate(d.getDate()+1);when=d.toISOString().slice(0,10)}
-  else if(/היום/.test(t))when=todayStr();
-  const h=t.match(/(?:ב־|ב-|בשעה\s*)(\d{1,2})(?::(\d{2}))?/);
-  return {date:when,time:h?String(h[1]).padStart(2,"0")+":"+(h[2]||"00"):null};
+  if(/מחרתיים/.test(t)){d.setDate(d.getDate()+2);when=d.toISOString().slice(0,10)}
+  else if(/מחר/.test(t)){d.setDate(d.getDate()+1);when=d.toISOString().slice(0,10)}
+  else if(/היום|הערב|בצהריים|בבוקר|אחר הצהריים/.test(t))when=todayStr();
+  let time=null;
+  let h=t.match(/(?:בשעה\s*|ב־|ב-|ב)(\d{1,2})(?::(\d{2}))?\s*(בבוקר|בצהריים|אחר הצהריים|בערב|בלילה)?/);
+  if(!h)h=t.match(/(\d{1,2}):(\d{2})/);
+  if(h){let hh=+h[1];const mm=h[2]||"00",part=h[3]||"";
+    if((part==="בצהריים"||part==="אחר הצהריים"||part==="בערב")&&hh<12)hh+=12;
+    if(part==="בלילה"&&hh<12)hh+=12;
+    if(hh<=23)time=String(hh).padStart(2,"0")+":"+mm;}
+  if(time&&!when){ // שעה בלי תאריך: היום, ואם כבר עבר — מחר
+    when=todayStr();
+    const now=new Date(),cur=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    if(time<=cur&&!/היום|בצהריים|הערב/.test(t)){const d2=new Date();d2.setDate(d2.getDate()+1);when=d2.toISOString().slice(0,10)}
+  }
+  return {date:when,time};
+}
+function notifyReminder(r){
+  if(!("Notification" in window))return;
+  const show=()=>{try{new Notification("⏰ תזכורת מהעוזר של רביד",{body:r.text,icon:"icon-192.png",tag:"rem-"+r.id})}catch(e){}};
+  if(Notification.permission==="granted")show();
+}
+function scheduleReminders(){
+  const now=Date.now();
+  db.reminders.filter(r=>!r.done&&r.date&&r.time&&!r.notified).forEach(r=>{
+    const at=new Date(r.date+"T"+r.time+":00").getTime();
+    if(at<=now){r.notified=true;save();notifyReminder(r);setStatus("⏰ הגיע זמן התזכורת: "+r.text)}
+    else if(at-now<86400000)setTimeout(()=>{const x=db.reminders.find(y=>y.id===r.id);if(x&&!x.done&&!x.notified){x.notified=true;save();notifyReminder(x);setStatus("⏰ הגיע זמן התזכורת: "+x.text);render()}},at-now);
+  });
 }
 function learnFrom(t,kind){
   db.stats[kind]=(db.stats[kind]||0)+1;
@@ -127,30 +152,53 @@ function learnFrom(t,kind){
   save();
 }
 function addCapture(){const _t=$("#cap").value.trim();if(!_t){setStatus("כתוב או הקלט משהו קודם 🙂");return}$("#addBtn").disabled=true;busyThen("חושב, ממיין ושומר",550,()=>{doAddCapture();$("#addBtn").disabled=false})}
-function doAddCapture(){
+let lastUndo=null;
+const KIND_HE={reminder:"תזכורת",action:"פעולה ל־Muse",cashflow:"תנועת תזרים",invoice:"חשבונית"};
+function doAddCapture(forcedKind){
   const t=$("#cap").value.trim();if(!t){setStatus("כתוב או הקלט משהו קודם 🙂");return}
-  const kind=$("#kind").value, amt=parseAmount(t), w=parseWhen(t), id=Date.now();
-  if(kind==="reminder")db.reminders.unshift({id,text:t,date:w.date,time:w.time,done:false});
-  else if(kind==="action")db.actions.unshift({id,text:t,done:false});
+  lastUndo=JSON.stringify(db);
+  const kind=forcedKind||classify(t), amt=parseAmount(t), w=parseWhen(t), id=Date.now();
+  let result="";
+  if(kind==="reminder"){
+    db.reminders.unshift({id,text:t,date:w.date,time:w.time,done:false,notified:false});
+    result="⏰ נקבעה תזכורת"+(w.date?" ל־"+w.date.split("-").reverse().join("/"):"")+(w.time?" בשעה "+w.time:"")+" — בלי אישור, כבר בפנים";
+    if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().then(()=>scheduleReminders());
+  }
+  else if(kind==="action"){db.actions.unshift({id,text:t,done:false});result="🤖 הפעולה נוצרה ומוכנה — לחיצה אחת על \"שלח ל־Muse\" בוואטסאפ (הדפדפן לא שולח לבד)";tab="actions"}
   else if(kind==="cashflow"){
-    const income=/קיבלתי|הכנסה|נכנס|מכרתי/.test(t);
+    const income=/קיבלתי|הכנסה|נכנס|מכרתי|הרווחתי|שולם לי/.test(t);
     db.cashflow.unshift({id,text:t,amount:(income?1:-1)*Math.abs(amt||0),date:todayStr()});
+    result=(income?"💰 נרשמה הכנסה ":"💸 נרשמה הוצאה ")+fmt(Math.abs(amt||0))+" בתזרים";
   }else{
     const before=/לפני מע/.test(t), base=amt||0;
     const net=before?base:base/1.18, total=before?base*1.18:base;
     db.invoices.unshift({id,text:t,net:+net.toFixed(2),vat:+(total-net).toFixed(2),total:+total.toFixed(2),paid:false,date:todayStr()});
+    result="🧾 נרשמה חשבונית על "+fmt(total)+" כולל מע״מ";
   }
-  learnFrom(t,kind);$("#cap").value="";save();render();
-  setStatus("נשמר ✓ ("+({reminder:"תזכורת",action:"פעולה",cashflow:"תזרים",invoice:"חשבונית"}[kind])+")");
+  learnFrom(t,kind);$("#cap").value="";save();render();scheduleReminders();
+  setStatus(result+" ✓");
+  showUndo(t,kind);
+}
+function showUndo(text,kind){
+  const bar=$("#undoBar");bar.hidden=false;
+  bar.innerHTML='<span class="note">טעות בסיווג?</span><button class="ghost small" id="undoBtn">↩ ביטול</button>'+
+    Object.keys(KIND_HE).filter(k=>k!==kind).map(k=>'<button class="ghost small" data-fix="'+k+'">זה '+KIND_HE[k]+'</button>').join("");
+  $("#undoBtn").onclick=()=>{if(lastUndo){db=JSON.parse(lastUndo);save();render();bar.hidden=true;setStatus("בוטל ↩ הכול חזר למה שהיה")}};
+  bar.querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>{
+    const fix=b.dataset.fix;
+    const key=text.trim().split(/\s+/).slice(0,2).join(" ").toLowerCase();
+    if(key.length>2)db.prefs[key]=fix; // לומד מהתיקון לפעם הבאה
+    if(lastUndo)db=JSON.parse(lastUndo);
+    db.prefs[key]=fix;save();
+    $("#cap").value=text;bar.hidden=true;
+    busyThen("מתקן ל"+KIND_HE[fix]+" ולומד מזה לפעם הבאה",450,()=>doAddCapture(fix));
+  });
+  clearTimeout(showUndo._t);showUndo._t=setTimeout(()=>{bar.hidden=true},20000);
 }
 let typeTimer=null;
-$("#cap").addEventListener("input",e=>{const t=e.target.value.trim();if(!t){setStatus("");return}setBusy("חושב וממיין את מה שכתבת");clearTimeout(typeTimer);typeTimer=setTimeout(()=>{$("#kind").value=classify(t);setStatus("ממוין כ: "+({reminder:"תזכורת",action:"פעולה ל־Muse",cashflow:"תנועת תזרים",invoice:"חשבונית"}[$("#kind").value])+" — אפשר לתקן למעלה וללחוץ הוסף")},450)});
-$("#kind").addEventListener("change",()=>{ // למידת העדפת מיון
-  const t=$("#cap").value.trim().split(/\s+/).slice(0,2).join(" ");
-  if(t.length>2){db.prefs[t.toLowerCase()]=$("#kind").value;save()}
-});
+$("#cap").addEventListener("input",e=>{const t=e.target.value.trim();if(!t){setStatus("");return}setBusy("חושב וממיין את מה שכתבת");clearTimeout(typeTimer);typeTimer=setTimeout(()=>{setStatus("הבנתי: זו "+KIND_HE[classify(t)]+" — לחץ \"בצע אוטומטית\" וזה קורה מיד")},450)});
 $("#addBtn").onclick=addCapture;
-document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{setBusy("חושב וממיין את הדוגמה");$("#cap").value=c.dataset.ex;setTimeout(()=>{$("#kind").value=classify(c.dataset.ex);setStatus("הדוגמה מוכנה — לחץ הוסף");$("#cap").focus()},400)});
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{setBusy("חושב וממיין את הדוגמה");$("#cap").value=c.dataset.ex;setTimeout(()=>{setStatus("הדוגמה מוכנה — לחץ \"בצע אוטומטית\"");$("#cap").focus()},400)});
 
 /* ---------- מיקרופון ---------- */
 function setStatus(s,busy){$("#status").innerHTML=(busy?'<span class="spinner" aria-hidden="true"></span><span class="dots">'+esc(s)+'</span>':esc(s))}
@@ -164,12 +212,12 @@ $("#micBtn").onclick=()=>{
   if(listening){rec.stop();return}
   rec=new SR();rec.lang="he-IL";rec.interimResults=true;rec.continuous=false;
   rec.onstart=()=>{listening=true;$("#micBtn").classList.add("rec");$("#micBtn").textContent="⏹";setBusy("🎤 מקליט ומתמלל — דבר עכשיו, לחיצה נוספת עוצרת")};
-  rec.onresult=e=>{let txt="";for(const r of e.results)txt+=r[0].transcript;$("#cap").value=txt;$("#kind").value=classify(txt);setBusy("מתמלל וממיין את מה שאמרת")};
+  rec.onresult=e=>{let txt="";for(const r of e.results)txt+=r[0].transcript;$("#cap").value=txt;setBusy("מתמלל וממיין את מה שאמרת")};
   rec.onerror=e=>{
     listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";
     setStatus(e.error==="not-allowed"?"אין אישור גישה למיקרופון — אשר גישה בהגדרות הדפדפן, או הקלד.":"ההקלטה לא הצליחה ("+e.error+") — נסה שוב או הקלד.");
   };
-  rec.onend=()=>{listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";if($("#cap").value.trim())busyThen("מסיים תמלול וחושב לאן זה שייך",650,()=>{$("#kind").value=classify($("#cap").value);setStatus("נקלט ✓ בדוק את הטקסט ולחץ הוסף")})};
+  rec.onend=()=>{listening=false;$("#micBtn").classList.remove("rec");$("#micBtn").textContent="🎤";if($("#cap").value.trim())busyThen("מסיים תמלול, חושב לאן זה שייך ומבצע אוטומטית",700,()=>doAddCapture())};
   setBusy("מבקש אישור גישה למיקרופון");
   try{rec.start()}catch(err){setStatus("לא הצלחתי להתחיל הקלטה — נסה שוב או הקלד.")}
 };
@@ -251,7 +299,7 @@ window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;
   try{await navigator.clipboard.writeText(a.text);setStatus("הועתק ✓ הדבק בצ'אט עם Muse")}catch(e){setStatus("ההעתקה נכשלה — סמן והעתק ידנית: "+a.text)}};
 window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;setBusy("לומד וזוכר");db.learned.unshift({id:Date.now(),text:t});save();setTimeout(()=>{render();setStatus("זכרתי ✓")},400)};
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;setBusy("טוען");setTimeout(()=>{render();setStatus("")},220)});
-render();
+render();scheduleReminders();setInterval(scheduleReminders,30000);
 
 /* ---------- התקנה ---------- */
 let deferredPrompt=null;
