@@ -126,9 +126,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 "use strict";
 const $=s=>document.querySelector(s);
 const KEY="ravid-assistant-v1";
-let db=JSON.parse(localStorage.getItem(KEY)||"null")||{reminders:[],actions:[],cashflow:[],invoices:[],learned:[],prefs:{},stats:{}};
+let db;try{db=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){db=null}
+db=db&&typeof db==="object"?db:{};
+["reminders","actions","cashflow","invoices","learned"].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+if(!db.prefs||typeof db.prefs!=="object")db.prefs={};
+if(!db.stats||typeof db.stats!=="object")db.stats={};
 let tab="home";
-window.goTab=function(t){tab=t;render();window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
+window.goTab=function(t){tab=t;try{render()}catch(e){document.querySelector("#view").innerHTML="<section class=\"card\"><h2>שגיאה בתצוגה</h2><p class=\"note\">"+String(e&&e.message||e)+"</p></section>"};window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
 document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){window.goTab(b.dataset.tab)})});
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
