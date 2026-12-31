@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
  :root{--black:#0a0a0a;--ink:#141414;--red:#e30613;--red2:#ff2a33;--bg:#161616;--card:#ffffff;--txt:#141414;--mut:#5c5c5c;--ok:#137a3a;--bad:#c4000f;--line:#e5e5e5}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,rgba(227,6,19,.45),transparent 60%),linear-gradient(180deg,#1c1c1c,#101010);color:var(--txt);padding-bottom:92px;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,rgba(227,6,19,.45),transparent 60%),linear-gradient(180deg,#1c1c1c,#101010);color:var(--txt);padding-bottom:104px;min-height:100vh}
 header{background:linear-gradient(120deg,#000 55%,#3d0005);color:#fff;padding:22px 18px 18px;border-bottom:4px solid var(--red)}
 header h1{margin:0;font-size:26px;letter-spacing:.2px}header h1::after{content:"";display:block;width:64px;height:5px;background:var(--red);border-radius:99px;margin-top:8px}
 header p{margin:8px 0 0;opacity:.85;font-size:13px}
@@ -35,9 +35,11 @@ button.ghost{background:#fff;color:#141414;border:2px solid #141414;box-shadow:n
 select,input[type=text],input[type=number]{font:inherit;border:2px solid #141414;border-radius:10px;padding:10px;background:#fff}
 .chip{display:inline-block;background:#fff;color:#141414;border-radius:999px;padding:7px 12px;font-size:13px;margin:3px;cursor:pointer;border:2px solid var(--red);font-weight:600}
 .chip:active{background:var(--red);color:#fff}
-nav{position:fixed;bottom:0;right:0;left:0;background:#000;border-top:3px solid var(--red);display:flex;z-index:5}
-nav button{flex:1;background:none;color:#cfcfcf;border-radius:0;padding:11px 2px;font-size:12px;box-shadow:none}
-nav button.on{color:#fff;font-weight:800;background:linear-gradient(180deg,rgba(227,6,19,.35),transparent);border-top:3px solid #fff}
+nav{position:fixed;bottom:0;right:0;left:0;background:#000;border-top:3px solid var(--red);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:#cfcfcf;border-radius:0;padding:8px 1px 9px;font-size:13px;line-height:1.25;box-shadow:none;min-height:62px}
+nav button .ic{display:block;font-size:21px;margin-bottom:2px}
+nav button.on{color:#fff;font-weight:800;background:linear-gradient(180deg,rgba(227,6,19,.45),transparent);box-shadow:inset 0 4px 0 #fff}
+header{cursor:pointer}.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shortcuts button{padding:16px 8px;font-size:16px}
 .item{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:12px 0}
 .item:last-child{border-bottom:0}.item .grow{flex:1}.item small{color:var(--mut);display:block;margin-top:2px}
 .done .grow{text-decoration:line-through;color:var(--mut)}
@@ -58,9 +60,9 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header><h1>העוזר האישי של רביד</h1><p data-version="v5-permissions">תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v6-home">תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
-<section class="card">
+<section class="card" id="captureCard">
   <div class="capture">
     <textarea id="cap" placeholder="כתוב או הקלט משפט חופשי… למשל: תזכיר לי מחר ב־8 להתקשר / שילמתי 200 שקל על דלק / חשבונית ללקוח 1000 לפני מע״מ"></textarea>
     <button id="micBtn" title="הקלטה בקול" aria-label="הקלטה בקול">🎤</button>
@@ -80,6 +82,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
   </div>
 </section>
 <div id="view"></div>
+<div id="moreExtras" hidden>
 <section class="card" id="permCard">
   <h2>🔔 הרשאות והתראות</h2>
   <p class="note">כאן נותנים לעוזר רשות לשלוח לך פושים על תזכורות. בלי האישור הזה התזכורות נשמרות, אבל הטלפון לא יצפצף.</p>
@@ -108,18 +111,22 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
   </ol>
   <p class="note">אם מופיע כפתור "התקן על הטלפון" למעלה, אפשר ללחוץ עליו במקום. האפליקציה עובדת גם בלי אינטרנט אחרי הפתיחה הראשונה, וכל הנתונים נשמרים רק במכשיר הזה — לא בשרת ולא בקוד הציבורי.</p>
 </section>
+</div>
 </main>
 <nav id="tabs">
-  <button data-tab="today" class="on">🏠 היום</button><button data-tab="reminders">⏰ תזכורות</button>
-  <button data-tab="actions">🤖 פעולות</button><button data-tab="cashflow">💰 תזרים</button>
-  <button data-tab="invoices">🧾 חשבוניות</button><button data-tab="learned">🧠 מה למדתי</button>
+  <button data-tab="home" class="on"><span class="ic">🏠</span>בית</button>
+  <button data-tab="reminders"><span class="ic">⏰</span>תזכורות</button>
+  <button data-tab="actions"><span class="ic">🤖</span>פעולות</button>
+  <button data-tab="cashflow"><span class="ic">💰</span>תזרים</button>
+  <button data-tab="invoices"><span class="ic">🧾</span>חשבוניות</button>
+  <button data-tab="more"><span class="ic">🧠</span>עוד</button>
 </nav>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
 const KEY="ravid-assistant-v1";
 let db=JSON.parse(localStorage.getItem(KEY)||"null")||{reminders:[],actions:[],cashflow:[],invoices:[],learned:[],prefs:{},stats:{}};
-let tab="today";
+let tab="home";
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(+n||0).toLocaleString("he-IL",{maximumFractionDigits:2})+" ₪";
@@ -263,7 +270,7 @@ function doAddCapture(forcedKind){
     db.invoices.unshift({id,text:t,net:+net.toFixed(2),vat:+(total-net).toFixed(2),total:+total.toFixed(2),paid:false,date:todayStr()});
     result="🧾 נרשמה חשבונית על "+fmt(total)+" כולל מע״מ";
   }
-  learnFrom(t,kind);$("#cap").value="";save();render();scheduleReminders();
+  learnFrom(t,kind);$("#cap").value="";save();render();if(tab!=="home")window.scrollTo(0,0);scheduleReminders();
   setStatus(result+" ✓");
   showUndo(t,kind);
 }
@@ -316,24 +323,34 @@ function itemRow(it,extra){
 }
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  $("#captureCard").style.display=tab==="home"?"":"none";
+  $("#moreExtras").hidden=tab!=="more";
   const v=$("#view");const month=todayStr().slice(0,7);
   const monthFlow=db.cashflow.filter(x=>x.date.startsWith(month));
   const bal=monthFlow.reduce((s,x)=>s+x.amount,0);
-  if(tab==="today"){
+  if(tab==="home"){
     const open=db.reminders.filter(r=>!r.done), acts=db.actions.filter(a=>!a.done);
-    v.innerHTML=`<section class="card"><h2>היום</h2><div class="grid">
+    v.innerHTML=`<section class="card"><h2>🏠 מסך הבית — היום</h2><div class="grid">
       <div class="stat"><b>${open.length}</b><span>תזכורות פתוחות</span></div>
       <div class="stat"><b>${acts.length}</b><span>פעולות ל־Muse</span></div>
       <div class="stat"><b class="${bal>=0?"pos":"neg"}">${fmt(bal)}</b><span>מאזן תזרים החודש</span></div>
       <div class="stat"><b>${db.invoices.filter(i=>!i.paid).length}</b><span>חשבוניות לא שולמו</span></div></div>
       <h3>תזכורות פתוחות</h3>${open.length?open.slice(0,8).map(r=>itemRow(r,`<small>${r.date?esc(r.date):""} ${r.time?esc(r.time):""}</small>`)).join(""):'<div class="empty">אין תזכורות פתוחות 🎉</div>'}
-      </section>`;
+      </section>
+      <section class="card"><h2>קיצורי דרך</h2><div class="shortcuts">
+      <button onclick="goTab('reminders')">⏰ תזכורות</button>
+      <button onclick="goTab('actions')">🤖 פעולות ל־Muse</button>
+      <button onclick="goTab('cashflow')">💰 תזרים</button>
+      <button onclick="goTab('invoices')">🧾 חשבוניות</button>
+      <button class="ghost" onclick="goTab('more')">🧠 מה למדתי עליך</button>
+      <button class="ghost" onclick="goTab('more')">🔔 הרשאות והתראות</button>
+      </div></section>`;
   }
   else if(tab==="reminders"){
     v.innerHTML=`<section class="card"><h2>תזכורות</h2>${db.reminders.length?db.reminders.map(r=>
       `<div class="item ${r.done?"done":""}"><input type="checkbox" ${r.done?"checked":""} onchange="toggleDone('reminders',${r.id})">
        <div class="grow">${esc(r.text)}<small>${r.date?esc(r.date):""} ${r.time?esc(r.time):""}</small></div>
-       <button class="ghost small" onclick="del('reminders',${r.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין תזכורות. כתוב למעלה "תזכיר לי…"</div>'}</section>`;
+       <button class="ghost small" onclick="del('reminders',${r.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין תזכורות. חזור לבית וכתוב "תזכיר לי…"</div>'}</section>`;
   }
   else if(tab==="actions"){
     v.innerHTML=`<section class="card"><h2>פעולות ש־Muse יבצע עבורי</h2>
@@ -343,7 +360,7 @@ function render(){
        <div class="grow">${esc(a.text)}</div>
        <button class="small" onclick="sendAction(${a.id})">שלח ל־Muse</button>
        <button class="ghost small" onclick="copyAction(${a.id})">העתק</button>
-       <button class="ghost small" onclick="del('actions',${a.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין פעולות. כתוב למעלה "תבדוק לי…"</div>'}</section>`;
+       <button class="ghost small" onclick="del('actions',${a.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין פעולות. חזור לבית וכתוב "תבדוק לי…"</div>'}</section>`;
   }
   else if(tab==="cashflow"){
     const inc=monthFlow.filter(x=>x.amount>0).reduce((s,x)=>s+x.amount,0);
@@ -355,7 +372,7 @@ function render(){
       ${db.cashflow.length?db.cashflow.map(x=>
       `<div class="item"><div class="grow">${esc(x.text)}<small>${esc(x.date)}</small></div>
        <span class="${x.amount>=0?"pos":"neg"}">${fmt(x.amount)}</span>
-       <button class="ghost small" onclick="del('cashflow',${x.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין תנועות. כתוב למעלה "שילמתי…" או "קיבלתי…"</div>'}</section>`;
+       <button class="ghost small" onclick="del('cashflow',${x.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין תנועות. חזור לבית וכתוב "שילמתי…" או "קיבלתי…"</div>'}</section>`;
   }
   else if(tab==="invoices"){
     v.innerHTML=`<section class="card"><h2>חשבוניות (מע״מ 18%)</h2>
@@ -363,10 +380,10 @@ function render(){
       `<div class="item"><div class="grow">${esc(i.text)}<small>לפני מע״מ ${fmt(i.net)} · מע״מ ${fmt(i.vat)} · ${esc(i.date)}</small></div>
        <b>${fmt(i.total)}</b>
        ${i.paid?'<span class="pos">שולם ✓</span>':`<button class="small" onclick="payInvoice(${i.id})">סמן שולם</button>`}
-       <button class="ghost small" onclick="del('invoices',${i.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין חשבוניות. כתוב למעלה "חשבונית ללקוח על…"</div>'}
+       <button class="ghost small" onclick="del('invoices',${i.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין חשבוניות. חזור לבית וכתוב "חשבונית ללקוח על…"</div>'}
       <p class="note">סימון "שולם" מוסיף את הסכום אוטומטית לתזרים.</p></section>`;
   }
-  else if(tab==="learned"){
+  else if(tab==="more"){
     const stats=Object.entries(db.stats).map(([k,n])=>({reminder:"תזכורות",action:"פעולות",cashflow:"תזרים",invoice:"חשבוניות"}[k]+": "+n)).join(" · ");
     v.innerHTML=`<section class="card"><h2>🧠 מה למדתי עליך</h2>
       <p class="note">הכלי לומד מהשימוש: שמות אנשי קשר, העדפות מיון והרגלי שימוש — הכול נשמר רק בטלפון הזה, ואפשר למחוק כל דבר.</p>
@@ -386,7 +403,9 @@ window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBus
 window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBusy("מעתיק");
   try{await navigator.clipboard.writeText(a.text);setStatus("הועתק ✓ הדבק בצ'אט עם Muse")}catch(e){setStatus("ההעתקה נכשלה — סמן והעתק ידנית: "+a.text)}};
 window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;setBusy("לומד וזוכר");db.learned.unshift({id:Date.now(),text:t});save();setTimeout(()=>{render();setStatus("זכרתי ✓")},400)};
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;setBusy("טוען");setTimeout(()=>{render();setStatus("")},220)});
+window.goTab=t=>{tab=t;render();window.scrollTo(0,0)};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+$("#appHeader").onclick=()=>goTab("home");
 render();renderNotifState();scheduleReminders();setInterval(scheduleReminders,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderNotifState();scheduleReminders()}});
 addEventListener("focus",()=>{renderNotifState();scheduleReminders()});
