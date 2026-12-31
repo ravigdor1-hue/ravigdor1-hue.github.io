@@ -1,13 +1,13 @@
 <!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>הורדת העוזר האישי של רביד</title>
 <style>body{font-family:system-ui;background:#0a0a0a;color:#fff;text-align:center;padding:40px 20px}button{background:#e30613;color:#fff;border:0;border-radius:99px;padding:16px 34px;font-size:20px;font-weight:700}#st{color:#ccc;margin-top:18px}</style></head>
-<body><h1>העוזר האישי של רביד</h1><p>גרסה 1.6 — קישור קבוע שלא פג</p>
+<body><h1>העוזר האישי של רביד</h1><p>גרסה 1.7 — קישור קבוע שלא פג</p>
 <button id="b">⬇️ הורד את האפליקציה</button><p id="st"></p>
 <script>
 document.getElementById('b').onclick=async()=>{
  const st=document.getElementById('st');st.textContent='מכין את הקובץ…';
  try{
-  let t='';for(let i=1;i<=16;i++)t+=await (await fetch('ravid-assistant-v16.apk.b64.'+i)).text();
+  let t='';for(let i=1;i<=16;i++)t+=await (await fetch('ravid-assistant-v17.apk.b64.'+i)).text();
   const bin=atob(t.trim());const bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
