@@ -103,6 +103,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
   <p class="note"><b>בכנות:</b> תזכורות עם פוש — כן, זה עובד מכאן. אבל שעון מעורר של הטלפון, אנשי קשר וקבצים לא נגישים לאפליקציית דפדפן, גם עם הרשאה — אנדרואיד לא מאפשר את זה. ואם האפליקציה סגורה לגמרי, אנדרואיד עלול לעכב התראה עד הפתיחה הבאה; ביטול חיסכון הסוללה למעלה מצמצם את זה מאוד.</p>
 </section>
 <section class="card">
+  <h2>🧭 נתב מנועים</h2>
+  <p class="note">העוזר מנתב לבד: תזכורות, שעון, תזרים וחשבוניות במנוע המקומי בטלפון, מיד ובלי עלות. פעולות שדורשות חיבורים (מייל, יומן, חבילות, אנשים) הולכות ל־Muse בוואטסאפ בלחיצה אחת. שאלות כלליות יכולות ללכת למנוע AI ישיר אם תזין מפתח — אופציונלי, כבוי כברירת מחדל, המפתח נשמר רק בטלפון הזה ועלול לעלות כסף לפי ספק ה־API. בלי מפתח, שאלות הולכות ל־Muse.</p>
+  <div class="row"><select id="aiProvider" style="flex:1;font-size:16px;padding:13px"><option value="gemini">Gemini</option><option value="claude">Claude</option></select></div>
+  <div class="row" style="margin-top:8px"><input type="password" id="aiKey" placeholder="מפתח API (אופציונלי)" style="flex:1" autocomplete="off">
+  <button id="aiSave">שמור מפתח</button><button class="ghost" id="aiClear">מחק</button></div>
+  <p class="note" id="aiState"></p>
   <h2>התקנה על הטלפון</h2>
   <p class="note">גרסת האפליקציה האמיתית (APK) עם הרשאות מלאות, קישור קבוע שלא פג:</p>
   <p><a href="https://ravigdor1-hue.github.io/assistant/download.html" style="color:#ff3b47;font-weight:700">⬇️ הורד גרסה עדכנית של האפליקציה</a></p>
@@ -133,6 +139,7 @@ db=db&&typeof db==="object"?db:{};
 ["reminders","actions","cashflow","invoices","learned"].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
 if(!db.prefs||typeof db.prefs!=="object")db.prefs={};
 if(!db.stats||typeof db.stats!=="object")db.stats={};
+if(!db.settings||typeof db.settings!=="object")db.settings={provider:"gemini",apiKey:""};
 let tab="home";
 window.goTab=function(t){tab=t;try{render()}catch(e){document.querySelector("#view").innerHTML="<section class=\"card\"><h2>שגיאה בתצוגה</h2><p class=\"note\">"+String(e&&e.message||e)+"</p></section>"};window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
 document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){window.goTab(b.dataset.tab)})});
@@ -150,7 +157,9 @@ function classify(t){
   for(const k in db.prefs){if(low.includes(k))return db.prefs[k]}
   if(/חשבונית/.test(low))return "invoice";
   if(/שילמתי|קיבלתי|הוצאה|הכנסה|העברתי|נכנס|יצא|דלק|קניתי|מכרתי|הרווחתי|שולם לי/.test(low)&&parseAmount(low))return "cashflow";
+  if(/מייל|יומן|חבילה|משלוח|אליאקספרס|aliexpress|וואטסאפ|לשלוח ל|תשלח ל|תתקשר|פייסבוק|בנק|חשבון הבנק/.test(low))return "action";
   if(/תבצע|תבדוק|תשלח|תכתוב|תכין|תברר|תזמין|תבטל|תעדכן אותי|תחקור|תמצא|תחפש|תשווה/.test(low))return "action";
+  if(/\?|מה זה|איך|למה|כמה עולה|תסביר|מה דעתך|תמליץ|תרגם|תסכם/.test(low))return "question";
   if(parseWhen(low).time||parseWhen(low).date)return "reminder";
   return "reminder";
 }
@@ -257,7 +266,8 @@ function learnFrom(t,kind){
 }
 function addCapture(){const _t=$("#cap").value.trim();if(!_t){setStatus("כתוב או הקלט משהו קודם 🙂");return}$("#addBtn").disabled=true;busyThen("חושב, ממיין ושומר",550,()=>{doAddCapture();$("#addBtn").disabled=false})}
 let lastUndo=null;
-const KIND_HE={reminder:"תזכורת",action:"פעולה ל־Muse",cashflow:"תנועת תזרים",invoice:"חשבונית"};
+const KIND_HE={reminder:"תזכורת",action:"פעולה ל־Muse",cashflow:"תנועת תזרים",invoice:"חשבונית",question:"שאלה למנוע AI"};
+const ENGINE_HE={local:"טופל במנוע המקומי בטלפון ✓",muse:"מוכן לשליחה ל־Muse בוואטסאפ",ai:"טופל במנוע AI ✓"};
 function doAddCapture(forcedKind){
   const t=$("#cap").value.trim();if(!t){setStatus("כתוב או הקלט משהו קודם 🙂");return}
   lastUndo=JSON.stringify(db);
@@ -268,7 +278,12 @@ function doAddCapture(forcedKind){
     result="⏰ נקבעה תזכורת"+(w.date?" ל־"+w.date.split("-").reverse().join("/"):"")+(w.time?" בשעה "+w.time:"")+" — בלי אישור, כבר בפנים";
     if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().then(()=>{renderNotifState();scheduleReminders()});
   }
-  else if(kind==="action"){db.actions.unshift({id,text:t,done:false});result="🤖 הפעולה נוצרה ומוכנה — לחיצה אחת על \"שלח ל־Muse\" בוואטסאפ (הדפדפן לא שולח לבד)";tab="actions"}
+  else if(kind==="action"){db.actions.unshift({id,text:t,done:false,engine:"muse"});result="🤖 "+ENGINE_HE.muse+" — זה דורש חיבורים (מייל/יומן/חבילות/אנשים), לחיצה אחת על \"שלח ל־Muse\"";tab="actions"}
+  else if(kind==="question"){
+    if(db.settings.apiKey){askAI(t);return}
+    db.actions.unshift({id,text:t,done:false,engine:"muse"});
+    result="🤖 "+ENGINE_HE.muse+" — שאלה כללית, ואין מפתח AI בהגדרות, אז Muse יענה בוואטסאפ";tab="actions";
+  }
   else if(kind==="cashflow"){
     const income=/קיבלתי|הכנסה|נכנס|מכרתי|הרווחתי|שולם לי/.test(t);
     db.cashflow.unshift({id,text:t,amount:(income?1:-1)*Math.abs(amt||0),date:todayStr()});
@@ -280,8 +295,31 @@ function doAddCapture(forcedKind){
     result="🧾 נרשמה חשבונית על "+fmt(total)+" כולל מע״מ";
   }
   learnFrom(t,kind);$("#cap").value="";save();render();if(tab!=="home")window.scrollTo(0,0);scheduleReminders();
-  setStatus(result+" ✓");
+  setStatus(result+(kind==="action"||kind==="question"?"":" — "+ENGINE_HE.local));
   showUndo(t,kind);
+}
+async function askAI(t){
+  setBusy("שואל את מנוע ה־AI");
+  try{
+    let ans="";
+    if(db.settings.provider==="claude"){
+      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":db.settings.apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-3-5-sonnet-latest",max_tokens:600,messages:[{role:"user",content:"ענה בעברית בקצרה: "+t}]})});
+      const j=await r.json();ans=(j.content||[]).map(x=>x.text||"").join("").trim();
+      if(!ans)throw new Error(j.error&&j.error.message||"שגיאת API");
+    }else{
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+encodeURIComponent(db.settings.apiKey),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:"ענה בעברית בקצרה: "+t}]}]})});
+      const j=await r.json();ans=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(x=>x.text||"").join("").trim();
+      if(!ans)throw new Error((j.error&&j.error.message)||"שגיאת API");
+    }
+    db.actions.unshift({id:Date.now(),text:t+"\n💡 "+ans,done:true,engine:"ai"});
+    learnFrom(t,"question");$("#cap").value="";save();tab="actions";render();window.scrollTo(0,0);
+    setStatus(ENGINE_HE.ai+" — התשובה בפעולות");
+    showUndo(t,"question");
+  }catch(e){
+    db.actions.unshift({id:Date.now(),text:t,done:false,engine:"muse"});save();tab="actions";render();
+    setStatus("מנוע ה־AI נכשל ("+e.message+") — "+ENGINE_HE.muse);
+    showUndo(t,"question");
+  }
 }
 function showUndo(text,kind){
   const bar=$("#undoBar");bar.hidden=false;
@@ -415,6 +453,11 @@ window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;
   try{await navigator.clipboard.writeText(a.text);setStatus("הועתק ✓ הדבק בצ'אט עם Muse")}catch(e){setStatus("ההעתקה נכשלה — סמן והעתק ידנית: "+a.text)}};
 window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;setBusy("לומד וזוכר");db.learned.unshift({id:Date.now(),text:t});save();setTimeout(()=>{render();setStatus("זכרתי ✓")},400)};
 $("#appHeader").onclick=()=>goTab("home");
+(function(){const pv=$("#aiProvider"),ky=$("#aiKey"),st=$("#aiState");if(!pv)return;
+  pv.value=db.settings.provider||"gemini";ky.value=db.settings.apiKey||"";
+  const show=()=>st.textContent=db.settings.apiKey?"מנוע AI פעיל ✓ שאלות כלליות יטופלו ישירות":"מנוע AI כבוי — שאלות כלליות ילכו ל־Muse בוואטסאפ";show();
+  $("#aiSave").onclick=()=>{db.settings.provider=pv.value;db.settings.apiKey=ky.value.trim();save();show();setStatus(db.settings.apiKey?"המפתח נשמר בטלפון ✓ מנוע AI פעיל":"לא הוזן מפתח — מנוע AI כבוי")};
+  $("#aiClear").onclick=()=>{db.settings.apiKey="";ky.value="";save();show();setStatus("המפתח נמחק — שאלות ילכו ל־Muse")};})();
 render();renderNotifState();scheduleReminders();setInterval(scheduleReminders,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderNotifState();scheduleReminders()}});
 addEventListener("focus",()=>{renderNotifState();scheduleReminders()});
