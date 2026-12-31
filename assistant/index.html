@@ -60,7 +60,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v6-home">תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v7-nav-1.2"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.2</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card" id="captureCard">
   <div class="capture">
@@ -81,6 +81,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
     <span class="chip" data-ex="חשבונית ללקוח על 1000 שקל לפני מע״מ">דוגמה: חשבונית</span>
   </div>
 </section>
+<div id="screenTitle" style="color:#fff;font-size:24px;font-weight:900;margin:4px 2px 12px;text-shadow:0 2px 8px rgba(0,0,0,.6)">🏠 מסך הבית</div>
 <div id="view"></div>
 <div id="moreExtras" hidden>
 <section class="card" id="permCard">
@@ -114,12 +115,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </div>
 </main>
 <nav id="tabs">
-  <button data-tab="home" class="on"><span class="ic">🏠</span>בית</button>
-  <button data-tab="reminders"><span class="ic">⏰</span>תזכורות</button>
-  <button data-tab="actions"><span class="ic">🤖</span>פעולות</button>
-  <button data-tab="cashflow"><span class="ic">💰</span>תזרים</button>
-  <button data-tab="invoices"><span class="ic">🧾</span>חשבוניות</button>
-  <button data-tab="more"><span class="ic">🧠</span>עוד</button>
+  <button data-tab="home" onclick="goTab('home')" class="on"><span class="ic">🏠</span>בית</button>
+  <button data-tab="reminders" onclick="goTab('reminders')"><span class="ic">⏰</span>תזכורות</button>
+  <button data-tab="actions" onclick="goTab('actions')"><span class="ic">🤖</span>פעולות</button>
+  <button data-tab="cashflow" onclick="goTab('cashflow')"><span class="ic">💰</span>תזרים</button>
+  <button data-tab="invoices" onclick="goTab('invoices')"><span class="ic">🧾</span>חשבוניות</button>
+  <button data-tab="more" onclick="goTab('more')"><span class="ic">🧠</span>עוד</button>
 </nav>
 <script>
 "use strict";
@@ -127,6 +128,8 @@ const $=s=>document.querySelector(s);
 const KEY="ravid-assistant-v1";
 let db=JSON.parse(localStorage.getItem(KEY)||"null")||{reminders:[],actions:[],cashflow:[],invoices:[],learned:[],prefs:{},stats:{}};
 let tab="home";
+window.goTab=function(t){tab=t;render();window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
+document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){window.goTab(b.dataset.tab)})});
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(+n||0).toLocaleString("he-IL",{maximumFractionDigits:2})+" ₪";
@@ -323,8 +326,10 @@ function itemRow(it,extra){
 }
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
-  $("#captureCard").style.display=tab==="home"?"":"none";
-  $("#moreExtras").hidden=tab!=="more";
+  $("#captureCard").style.setProperty("display",tab==="home"?"block":"none","important");
+  $("#moreExtras").style.setProperty("display",tab==="more"?"block":"none","important");
+  document.body.dataset.tab=tab;
+  $("#screenTitle").textContent={home:"🏠 מסך הבית",reminders:"⏰ תזכורות",actions:"🤖 פעולות ל־Muse",cashflow:"💰 תזרים",invoices:"🧾 חשבוניות",more:"🧠 עוד — למידה והרשאות"}[tab]||tab;
   const v=$("#view");const month=todayStr().slice(0,7);
   const monthFlow=db.cashflow.filter(x=>x.date.startsWith(month));
   const bal=monthFlow.reduce((s,x)=>s+x.amount,0);
@@ -403,8 +408,6 @@ window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBus
 window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBusy("מעתיק");
   try{await navigator.clipboard.writeText(a.text);setStatus("הועתק ✓ הדבק בצ'אט עם Muse")}catch(e){setStatus("ההעתקה נכשלה — סמן והעתק ידנית: "+a.text)}};
 window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;setBusy("לומד וזוכר");db.learned.unshift({id:Date.now(),text:t});save();setTimeout(()=>{render();setStatus("זכרתי ✓")},400)};
-window.goTab=t=>{tab=t;render();window.scrollTo(0,0)};
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
 $("#appHeader").onclick=()=>goTab("home");
 render();renderNotifState();scheduleReminders();setInterval(scheduleReminders,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderNotifState();scheduleReminders()}});
@@ -414,7 +417,7 @@ addEventListener("focus",()=>{renderNotifState();scheduleReminders()});
 let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(!deferredPrompt)return;setBusy("מכין התקנה על הטלפון");deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true};
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){let _reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(_reloaded)return;_reloaded=true;location.reload()});navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{})}
 </script>
 </body>
 </html>
