@@ -1,4 +1,4 @@
-const CACHE="ravid-assistant-v20-alarm-contacts-2.0";
+const CACHE="ravid-assistant-v21-melody-contacts-2.1";
 try{importScripts("./icons-192.js","./icons-512.js","./icons-maskable.js")}catch(e){}
 const ICONS={"icon-192.png":typeof ICON_192!=="undefined"?ICON_192:null,"icon-512.png":typeof ICON_512!=="undefined"?ICON_512:null,"icon-maskable-512.png":typeof ICON_MASKABLE!=="undefined"?ICON_MASKABLE:null};
 const ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./icons-192.js","./icons-512.js","./icons-maskable.js"];
