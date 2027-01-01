@@ -62,7 +62,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v21-melody-contacts-2.1"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 2.1</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v22-audit-fix-2.2"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 2.2</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card" id="captureCard">
   <div class="capture">
@@ -149,10 +149,28 @@ const KEY="ravid-assistant-v1";
 let db;try{db=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){db=null}
 db=db&&typeof db==="object"?db:{};
 ["reminders","actions","cashflow","invoices","learned","notifications"].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
-if(!db.prefs||typeof db.prefs!=="object")db.prefs={};
-if(!db.stats||typeof db.stats!=="object")db.stats={};
-if(!db.settings||typeof db.settings!=="object")db.settings={provider:"gemini",apiKey:"",musePhone:""};
+if(!db.prefs||typeof db.prefs!=="object"||Array.isArray(db.prefs))db.prefs={};
+if(!db.stats||typeof db.stats!=="object"||Array.isArray(db.stats))db.stats={};
+if(!db.settings||typeof db.settings!=="object"||Array.isArray(db.settings))db.settings={provider:"gemini",apiKey:"",musePhone:""};
 if(typeof db.settings.musePhone!=="string")db.settings.musePhone="";
+if(typeof db.settings.apiKey!=="string")db.settings.apiKey="";
+if(typeof db.settings.provider!=="string")db.settings.provider="gemini";
+// נרמול פריטים מכל הגרסאות הקודמות: פריט חסר שדות לא ישבור יותר את כל המסכים
+(function(){
+  let seq=Date.now();
+  const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:null;
+  const idOf=x=>{const n=+x.id;return isFinite(n)&&n>0?n:++seq};
+  const str=v=>typeof v==="string"?v:(v==null?"":String(v));
+  const num=v=>{const n=+v;return isFinite(n)?n:0};
+  const dateOf=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):new Date().toISOString().slice(0,10);
+  db.reminders=db.reminders.map(x=>obj(x)).filter(Boolean).map(r=>({id:idOf(r),text:str(r.text),date:typeof r.date==="string"?r.date:null,time:typeof r.time==="string"?r.time:null,done:!!r.done,notified:!!r.notified,externalSentFor:str(r.externalSentFor)}));
+  db.actions=db.actions.map(x=>obj(x)).filter(Boolean).map(a=>({id:idOf(a),text:str(a.text),done:!!a.done,engine:str(a.engine)||"muse"}));
+  db.cashflow=db.cashflow.map(x=>obj(x)).filter(Boolean).map(x=>({id:idOf(x),text:str(x.text),amount:num(x.amount),date:dateOf(x.date)}));
+  db.invoices=db.invoices.map(x=>obj(x)).filter(Boolean).map(i=>{const total=num(i.total)||num(i.net)*1.18;const net=num(i.net)||total/1.18;return{id:idOf(i),text:str(i.text),net:+net.toFixed(2),vat:+(total-net).toFixed(2),total:+total.toFixed(2),paid:!!i.paid,date:dateOf(i.date)}});
+  db.learned=db.learned.map(x=>typeof x==="string"?{text:x}:obj(x)).filter(Boolean).map(l=>({id:idOf(l),text:str(l.text),auto:!!l.auto})).filter(l=>l.text);
+  db.notifications=db.notifications.map(x=>obj(x)).filter(Boolean).map(n=>({id:n.id==null?++seq:n.id,title:str(n.title)||"התראה",body:str(n.body),at:num(n.at)||Date.now(),read:!!n.read}));
+  Object.keys(db.stats).forEach(k=>{db.stats[k]=num(db.stats[k])});
+})();
 let tab="home";
 window.goTab=function(t){tab=t;try{render()}catch(e){document.querySelector("#view").innerHTML="<section class=\"card\"><h2>שגיאה בתצוגה</h2><p class=\"note\">"+String(e&&e.message||e)+"</p></section>"};window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
 document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){window.goTab(b.dataset.tab)})});
@@ -164,7 +182,9 @@ function normalizePhone(raw){let d=String(raw||"").replace(/\D/g,"");if(d.starts
 function musePhone(){const d=normalizePhone(db.settings.musePhone);return d.length>=9?d:""}
 
 /* ---------- מיון חכם מקומי ---------- */
-function parseAmount(t){const m=t.replace(/,/g,"").match(/(\d+(?:\.\d+)?)\s*(?:שקל|ש״ח|ש"ח|₪|אלף)?/);if(!m)return null;let n=+m[1];if(/אלף/.test(t.slice(m.index,m.index+14))&&n<100)n*=1000;return n}
+function parseAmount(t){const s=t.replace(/,/g,"");
+  let m=s.match(/(\d+(?:\.\d+)?)\s*(?:שקל|ש״ח|ש"ח|₪)/)||s.match(/(?:הכנסה|הוצאה)[^\d]{0,12}(\d+(?:\.\d+)?)/)||s.match(/(\d+(?:\.\d+)?)\s*אלף/)||s.match(/(\d+(?:\.\d+)?)/);
+  if(!m)return null;let n=+m[1];if(/אלף/.test(s.slice(m.index,m.index+16))&&n<100)n*=1000;return n}
 function cashflowPrefix(t){const m=String(t||"").trim().replace(/^[\s.,:;!?\-–—]+/,"").match(/^(הכנסה|הוצאה)(?=$|[\s:：,\-–—0-9])/);return m?m[1]:null}
 function classify(t){
   const low=t.toLowerCase();
@@ -393,8 +413,8 @@ function render(){
   document.body.dataset.tab=tab;
   $("#screenTitle").textContent={home:"🏠 מסך הבית",reminders:"⏰ תזכורות",actions:"🤖 פעולות ל־Muse",cashflow:"💰 תזרים",invoices:"🧾 חשבוניות",more:"🧠 עוד — למידה והרשאות"}[tab]||tab;
   const v=$("#view");const month=todayStr().slice(0,7);
-  const monthFlow=db.cashflow.filter(x=>x.date.startsWith(month));
-  const bal=monthFlow.reduce((s,x)=>s+x.amount,0);
+  const monthFlow=db.cashflow.filter(x=>String(x.date||"").startsWith(month));
+  const bal=monthFlow.reduce((s,x)=>s+(+x.amount||0),0);
   if(tab==="home"){
     const open=db.reminders.filter(r=>!r.done), acts=db.actions.filter(a=>!a.done);
     const unread=db.notifications.filter(n=>!n.read);
@@ -435,8 +455,8 @@ function render(){
        <button class="ghost small" onclick="del('actions',${a.id})">מחק</button></div>`).join(""):'<div class="empty">עוד אין פעולות. חזור לבית וכתוב "תבדוק לי…"</div>'}</section>`;
   }
   else if(tab==="cashflow"){
-    const inc=monthFlow.filter(x=>x.amount>0).reduce((s,x)=>s+x.amount,0);
-    const out=monthFlow.filter(x=>x.amount<0).reduce((s,x)=>s+x.amount,0);
+    const inc=monthFlow.filter(x=>x.amount>0).reduce((s,x)=>s+(+x.amount||0),0);
+    const out=monthFlow.filter(x=>x.amount<0).reduce((s,x)=>s+(+x.amount||0),0);
     v.innerHTML=`<section class="card"><h2>תזרים — החודש</h2><div class="grid">
       <div class="stat"><b class="pos">${fmt(inc)}</b><span>הכנסות</span></div>
       <div class="stat"><b class="neg">${fmt(out)}</b><span>הוצאות</span></div></div>
@@ -456,7 +476,7 @@ function render(){
       <p class="note">סימון "שולם" מוסיף את הסכום אוטומטית לתזרים.</p></section>`;
   }
   else if(tab==="more"){
-    const stats=Object.entries(db.stats).map(([k,n])=>({reminder:"תזכורות",action:"פעולות",cashflow:"תזרים",invoice:"חשבוניות"}[k]+": "+n)).join(" · ");
+    const stats=Object.entries(db.stats).map(([k,n])=>(({reminder:"תזכורות",action:"פעולות",cashflow:"תזרים",invoice:"חשבוניות",question:"שאלות"}[k]||k)+": "+n)).join(" · ");
     v.innerHTML=`<section class="card"><h2>🧠 מה למדתי עליך</h2>
       <p class="note">הכלי לומד מהשימוש: שמות אנשי קשר, העדפות מיון והרגלי שימוש — הכול נשמר רק בטלפון הזה, ואפשר למחוק כל דבר.</p>
       ${stats?`<p class="note">שימוש עד כה — ${esc(stats)}</p>`:""}
@@ -469,8 +489,13 @@ function render(){
 }
 window.markNotifRead=id=>{const n=db.notifications.find(x=>String(x.id)===String(id));if(n)n.read=true;save();if(window.AndroidAssistant&&AndroidAssistant.markNativeNotificationRead)AndroidAssistant.markNativeNotificationRead(String(id));render();setStatus("סומן כנקרא ✓")};
 window.markAllNotifsRead=()=>{db.notifications.forEach(n=>n.read=true);save();if(window.AndroidAssistant&&AndroidAssistant.clearNativeNotifications)AndroidAssistant.clearNativeNotifications();render();setStatus("כל ההתראות סומנו כנקראו ✓ המספר מעל האייקון מתאפס")};
-window.toggleDone=(col,id)=>{setBusy("מעדכן");const it=db[col].find(x=>x.id===id);if(it)it.done=!it.done;save();setTimeout(()=>{render();setStatus("עודכן ✓")},300)};
-window.del=(col,id)=>{setBusy("מוחק");db[col]=db[col].filter(x=>x.id!==id);save();setTimeout(()=>{render();setStatus("נמחק ✓")},300)};
+window.toggleDone=(col,id)=>{setBusy("מעדכן");const it=db[col].find(x=>x.id===id);if(it)it.done=!it.done;save();
+  if(col==="reminders"&&window.AndroidAssistant&&AndroidAssistant.cancelReminder){try{AndroidAssistant.cancelReminder(id)}catch(e){}}
+  if(col==="reminders"&&it&&!it.done)scheduleReminders();
+  setTimeout(()=>{render();setStatus("עודכן ✓")},300)};
+window.del=(col,id)=>{setBusy("מוחק");db[col]=db[col].filter(x=>x.id!==id);save();
+  if(col==="reminders"&&window.AndroidAssistant&&AndroidAssistant.cancelReminder){try{AndroidAssistant.cancelReminder(id)}catch(e){}}
+  setTimeout(()=>{render();setStatus("נמחק ✓")},300)};
 window.payInvoice=id=>{const i=db.invoices.find(x=>x.id===id);if(!i||i.paid)return;setBusy("מסמן שולם ומעדכן את התזרים");i.paid=true;
   db.cashflow.unshift({id:Date.now(),text:"חשבונית שולמה: "+i.text,amount:i.total,date:todayStr()});save();setTimeout(()=>{render();setStatus("שולם ✓ נוסף לתזרים")},450)};
 window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;const ph=musePhone();setBusy(ph?"פותח ישירות את הצ'אט עם Muse בוואטסאפ":"פותח את WhatsApp — בחר את הצ'אט עם Muse (אפשר לחפש אותו אוטומטית מאנשי הקשר במדור \"עוד\")");setTimeout(()=>{if(window.AndroidAssistant&&AndroidAssistant.openWhatsApp)AndroidAssistant.openWhatsApp(a.text,ph);else location.href="https://wa.me/"+ph+"?text="+encodeURIComponent(a.text)},400)};
@@ -503,20 +528,20 @@ $("#appHeader").onclick=()=>goTab("home");
       st.textContent="אין הרשאת אנשי קשר — לחץ \"אשר הכל\" במדור ההרשאות, ואז נסה שוב";
       if(manual)setStatus("אין הרשאת אנשי קשר — לחץ אשר הכל ונסה שוב");return false}
     const list=Array.isArray(r.candidates)?r.candidates:[];
-    if(list.length&&cand){
+    if(list.length&&cand&&manual){
       cand.innerHTML='<p class="note">לא נמצא איש קשר בשם Muse. בחר פעם אחת מהמועמדים (אנשי קשר עם וואטסאפ, בינלאומיים קודם) והבחירה תישמר:</p>';
       list.forEach(c=>{
         const b=document.createElement("button");b.type="button";b.className="ghost";
         b.style.cssText="display:block;width:100%;text-align:right;margin:6px 0;padding:14px;font-size:16px";
-        b.textContent=c.name+" — +"+c.number;
+        b.textContent=c.name+" — מספר שמסתיים ב־"+String(c.number).slice(-4);
         b.onclick=()=>{db.settings.musePhone=normalizePhone(c.number);inp.value=db.settings.musePhone;save();show();
           cand.innerHTML="";setStatus("נשמר ✓ שליחה ל־Muse תיפתח ישירות בצ'אט הזה")};
         cand.appendChild(b);});
       st.textContent="נסרקו "+(r.scanned||0)+" אנשי קשר עם וואטסאפ ולא נמצא Muse בשם — בחר מהמועמדים למעלה";
       if(manual)setStatus("לא נמצא Muse בשם — בחר מועמד מהרשימה");
       return false}
-    st.textContent="לא נמצאו אנשי קשר עם וואטסאפ בטלפון — \"שלח ל־Muse\" יפתח בורר אנשי קשר כגיבוי, או הזן מספר ידנית למטה";
-    if(manual)setStatus("לא נמצאו אנשי קשר עם וואטסאפ — אפשר להזין מספר ידנית");
+    if(manual){st.textContent=list.length?"לא נמצא Muse בשם — בחר מועמד מהרשימה למעלה":"לא נמצאו אנשי קשר עם וואטסאפ בטלפון — \"שלח ל־Muse\" יפתח בורר אנשי קשר כגיבוי, או הזן מספר ידנית למטה";
+      setStatus(list.length?"לא נמצא Muse בשם — בחר מועמד מהרשימה":"לא נמצאו אנשי קשר עם וואטסאפ — אפשר להזין מספר ידנית")}
     return false};
   const fb=$("#musePhoneFind");if(fb)fb.onclick=()=>{setBusy("מחפש את Muse באנשי הקשר");setTimeout(()=>window.__findMusePhone(true),250)};
   $("#musePhoneSave").onclick=()=>{const d=normalizePhone(inp.value);if(d.length<9){st.textContent="המספר לא נראה תקין — בדוק והזן שוב, למשל 05x-xxxxxxx";setStatus("מספר לא תקין");return}db.settings.musePhone=d;inp.value=d;save();show();setStatus("המספר נשמר בטלפון ✓ מעכשיו נפתח ישירות בצ'אט עם Muse")};
@@ -569,7 +594,7 @@ if("serviceWorker" in navigator){let _reloaded=false;navigator.serviceWorker.add
       <button id="testRingingBtn">🔔 בדוק אזעקה מצפצפת (10 שניות)</button>
       <button id="notifSettingsBtn" class="ghost">⚙️ הגדרות התראות בטלפון</button>
     </div>
-    <div id="nativePerms" class="note"></div>`;
+    <div id="nativePerms" class="note"></div><div id="nativeFixBtns" class="permBtns"></div>`;
   card.appendChild(box);
   const listEl=box.querySelector('#alarmAppList');
   const allBox=box.querySelector('#alarmAllBox');
@@ -627,6 +652,13 @@ if("serviceWorker" in navigator){let _reloaded=false;navigator.serviceWorker.add
     if(btn){btn.disabled=false;btn.textContent='✓ אשר הכל';}
     const tb=document.querySelector('#testNotifBtn');
     if(tb){tb.disabled=false;tb.textContent='🔔 שלח התראת בדיקה מצלצלת';}
+    const fix=document.querySelector('#nativeFixBtns');
+    if(fix){fix.innerHTML='';
+      const addFix=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=label;b.onclick=fn;fix.appendChild(b)};
+      if(st.EXACT_ALARM===false&&A.openExactAlarmSettings)addFix('⏰ אשר שעון מדויק',()=>A.openExactAlarmSettings());
+      if(st.FULL_SCREEN===false&&A.openFullScreenSettings)addFix('📺 אשר אזעקה במסך מלא',()=>A.openFullScreenSettings());
+      if(st.BATTERY_UNRESTRICTED===false&&A.openBatterySettings)addFix('🔋 בטל חיסכון סוללה',()=>A.openBatterySettings());
+    }
     const ps=document.querySelector('#permStatus');
     if(ps&&!ps.dataset.keep)ps.textContent=muted?'ההתראות מושתקות בהגדרות הטלפון — לחץ "הגדרות התראות בטלפון" ואפשר צליל ורטט ל"תזכורות מצלצלות".':'הכול מחובר: אזעקה מצפצפת עד השתקה, שעון מדויק, ומרכז התראות במסך הבית.';
   }
@@ -640,21 +672,35 @@ if("serviceWorker" in navigator){let _reloaded=false;navigator.serviceWorker.add
   document.querySelector('#testNotifBtn').onclick=()=>{A.testNotification();setStatus('התראת בדיקה נשלחה ✓')};
   // מיקרופון native עם זיהוי דיבור בעברית
   const mic=document.querySelector('#micBtn');
-  mic.onclick=()=>{mic.classList.add('rec');mic.innerHTML='<span class="stopSq" aria-hidden="true"></span>';setBusy('מקליט, דבר עכשיו');A.startSpeech()};
+  let micBusy=false;
+  mic.onclick=()=>{if(micBusy)return;micBusy=true;mic.classList.add('rec');mic.innerHTML='<span class="stopSq" aria-hidden="true"></span>';setBusy('מקליט, דבר עכשיו');try{A.startSpeech()}catch(e){micBusy=false;mic.classList.remove('rec');mic.textContent='🎤';setStatus('לא הצלחתי להתחיל הקלטה — נסה שוב או הקלד')}};
   window.__nativeSpeech=t=>{
-    mic.classList.remove('rec');mic.textContent='🎤';
+    micBusy=false;mic.classList.remove('rec');mic.textContent='🎤';
     const cap=document.querySelector('#cap');cap.value=t;
     setStatus('נקלט ✓ מבצע אוטומטית');
     addCapture();
   };
-  window.__nativeSpeechError=()=>{mic.classList.remove('rec');mic.textContent='🎤';setStatus('לא נקלט דיבור, נסה שוב או הקלד')};
+  window.__nativeSpeechError=()=>{micBusy=false;mic.classList.remove('rec');mic.textContent='🎤';setStatus('לא נקלט דיבור, נסה שוב או הקלד')};
   // תזכורות native מדויקות במקום טיימר דפדפן
   const origSchedule=scheduleReminders;
   scheduleReminders=function(){
     const now=Date.now();
+    let chosen='self';try{chosen=A.getChosenAlarmApp()||'self'}catch(e){}
     db.reminders.filter(r=>!r.done&&r.date&&r.time).forEach(r=>{
-      const at=new Date(r.date+'T'+r.time+':00').getTime();
-      if(at>now)A.scheduleReminder(r.id,r.text,at,isAlarm(r.text));
+      try{
+        const at=new Date(r.date+'T'+r.time+':00').getTime();
+        if(!(at>now))return;
+        const alarm=isAlarm(r.text);
+        // שעון חיצוני נשלח פעם אחת בלבד לכל תזכורת/אפליקציה/שעה —
+        // לא בכל פתיחה או חזרה למסך, כדי לא לקפוץ לאפליקציית השעון שוב ושוב.
+        const sig=chosen+'@'+at;
+        if(alarm&&chosen!=='self'&&r.externalSentFor===sig){
+          A.scheduleReminder(r.id,r.text+' (גיבוי מהעוזר)',at+120000,false); // רק גיבוי פנימי 2 דקות אחרי, בלי שליחה חוזרת לחיצוני
+          return;
+        }
+        A.scheduleReminder(r.id,r.text,at,alarm);
+        if(alarm&&chosen!=='self'){r.externalSentFor=sig;save()}
+      }catch(e){}
     });
   };
   window.syncNativeNotifications=function(){try{JSON.parse(A.getNativeNotifications()).forEach(n=>{addNotification(n.id,n.title,n.body,n.at);const x=db.notifications.find(y=>String(y.id)===String(n.id));if(x&&n.read)x.read=true});save();if(tab==='home')render()}catch(e){}};
