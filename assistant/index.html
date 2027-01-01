@@ -62,7 +62,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v14-native-fix-1.9"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 1.9</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
+<header id="appHeader" title="חזרה למסך הבית"><h1>🏠 העוזר האישי של רביד</h1><p data-version="v20-alarm-contacts-2.0"><b style="background:#e30613;color:#fff;border-radius:99px;padding:2px 10px">גרסה 2.0</b> תזכורות · פעולות · תזרים · חשבוניות — הנתונים נשמרים רק בטלפון הזה</p></header>
 <main>
 <section class="card" id="captureCard">
   <div class="capture">
@@ -105,9 +105,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
   <p class="note"><b>בכנות:</b> תזכורות עם פוש — כן, זה עובד מכאן. אבל שעון מעורר של הטלפון, אנשי קשר וקבצים לא נגישים לאפליקציית דפדפן, גם עם הרשאה — אנדרואיד לא מאפשר את זה. ואם האפליקציה סגורה לגמרי, אנדרואיד עלול לעכב התראה עד הפתיחה הבאה; ביטול חיסכון הסוללה למעלה מצמצם את זה מאוד.</p></div>
 </section>
 <section class="card" id="musePhoneCard">
-  <h2>💬 מספר הוואטסאפ של Muse</h2>
-  <p class="note">הזן פעם אחת את מספר הוואטסאפ של Muse, ו"שלח ל־Muse" ייפתח ישירות בצ'אט איתו עם הטקסט מוכן — רק לוחצים שלח, בלי לגלול בין אנשי הקשר. המספר נשמר רק בטלפון הזה.</p>
-  <p class="note"><b>איך מוצאים את המספר:</b> פתח את הצ'אט עם Muse בוואטסאפ ← לחץ על השם למעלה ← המספר מופיע בפרטי איש הקשר.</p>
+  <h2>💬 שליחה ישירה ל־Muse</h2>
+  <p class="note" id="musePhoneIntro">האפליקציה מחפשת את Muse לבד באנשי הקשר בטלפון ושומרת את המספר מקומית, כדי ש"שלח ל־Muse" ייפתח ישירות בצ'אט איתו — בלי להזין כלום. המספר נשמר רק בטלפון הזה.</p>
+  <div class="row"><button id="musePhoneFind">🔎 מצא את Muse מאנשי הקשר</button></div>
+  <p class="note">גיבוי ידני בלבד, אם לא נמצא אוטומטית:</p>
   <div class="row"><input type="tel" id="musePhone" placeholder="למשל 05x-xxxxxxx" style="flex:1" autocomplete="off" dir="ltr">
   <button id="musePhoneSave">שמור מספר</button><button class="ghost" id="musePhoneClear">מחק</button></div>
   <p class="note" id="musePhoneState"></p>
@@ -424,7 +425,7 @@ function render(){
   }
   else if(tab==="actions"){
     v.innerHTML=`<section class="card"><h2>פעולות ש־Muse יבצע עבורי</h2>
-      ${musePhone()?'<p class="note">לוחצים "שלח ל־Muse" וזה נפתח ישירות בצ\'אט עם Muse בוואטסאפ, עם הטקסט מוכן — רק לוחצים שלח.</p>':'<p class="note">לוחצים "שלח ל־Muse" ובוחרים את הצ\'אט עם Muse בוואטסאפ. רוצה שזה ייפתח ישירות בצ\'אט איתו? הזן את מספר הוואטסאפ של Muse במדור "עוד".</p>'}
+      ${musePhone()?'<p class="note">לוחצים "שלח ל־Muse" וזה נפתח ישירות בצ\'אט עם Muse בוואטסאפ, עם הטקסט מוכן — רק לוחצים שלח.</p>':'<p class="note">לוחצים "שלח ל־Muse" ובוחרים את הצ\'אט עם Muse בוואטסאפ. האפליקציה תחפש את Muse באנשי הקשר במדור "עוד" כדי שזה ייפתח ישירות בצ\'אט איתו.</p>'}
       ${db.actions.length?db.actions.map(a=>
       `<div class="item ${a.done?"done":""}"><input type="checkbox" ${a.done?"checked":""} onchange="toggleDone('actions',${a.id})">
        <div class="grow">${esc(a.text)}</div>
@@ -471,7 +472,7 @@ window.toggleDone=(col,id)=>{setBusy("מעדכן");const it=db[col].find(x=>x.id
 window.del=(col,id)=>{setBusy("מוחק");db[col]=db[col].filter(x=>x.id!==id);save();setTimeout(()=>{render();setStatus("נמחק ✓")},300)};
 window.payInvoice=id=>{const i=db.invoices.find(x=>x.id===id);if(!i||i.paid)return;setBusy("מסמן שולם ומעדכן את התזרים");i.paid=true;
   db.cashflow.unshift({id:Date.now(),text:"חשבונית שולמה: "+i.text,amount:i.total,date:todayStr()});save();setTimeout(()=>{render();setStatus("שולם ✓ נוסף לתזרים")},450)};
-window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;const ph=musePhone();setBusy(ph?"פותח ישירות את הצ'אט עם Muse בוואטסאפ":"פותח את WhatsApp — בחר את הצ'אט עם Muse (אפשר להזין את המספר שלו במדור \"עוד\" כדי שייפתח ישירות)");setTimeout(()=>{if(window.AndroidAssistant&&AndroidAssistant.openWhatsApp)AndroidAssistant.openWhatsApp(a.text,ph);else location.href="https://wa.me/"+ph+"?text="+encodeURIComponent(a.text)},400)};
+window.sendAction=id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;const ph=musePhone();setBusy(ph?"פותח ישירות את הצ'אט עם Muse בוואטסאפ":"פותח את WhatsApp — בחר את הצ'אט עם Muse (אפשר לחפש אותו אוטומטית מאנשי הקשר במדור \"עוד\")");setTimeout(()=>{if(window.AndroidAssistant&&AndroidAssistant.openWhatsApp)AndroidAssistant.openWhatsApp(a.text,ph);else location.href="https://wa.me/"+ph+"?text="+encodeURIComponent(a.text)},400)};
 window.copyAction=async id=>{const a=db.actions.find(x=>x.id===id);if(!a)return;setBusy("מעתיק");
   try{await navigator.clipboard.writeText(a.text);setStatus("הועתק ✓ הדבק בצ'אט עם Muse")}catch(e){setStatus("ההעתקה נכשלה — סמן והעתק ידנית: "+a.text)}};
 window.addLearned=()=>{const t=$("#learnInput").value.trim();if(!t)return;setBusy("לומד וזוכר");db.learned.unshift({id:Date.now(),text:t});save();setTimeout(()=>{render();setStatus("זכרתי ✓")},400)};
@@ -483,9 +484,19 @@ $("#appHeader").onclick=()=>goTab("home");
   $("#aiClear").onclick=()=>{db.settings.apiKey="";ky.value="";save();show();setStatus("המפתח נמחק — שאלות ילכו ל־Muse")};})();
 (function(){const inp=$("#musePhone"),st=$("#musePhoneState");if(!inp)return;
   inp.value=db.settings.musePhone||"";
-  const show=()=>st.textContent=musePhone()?"נשמר ✓ \"שלח ל־Muse\" ייפתח ישירות בצ'אט עם Muse":"עוד לא הוזן מספר — \"שלח ל־Muse\" יפתח בורר אנשי קשר";show();
+  const show=()=>st.textContent=musePhone()?"נמצא ונשמר ✓ \"שלח ל־Muse\" ייפתח ישירות בצ'אט עם Muse":"עוד לא נמצא מספר — \"שלח ל־Muse\" יפתח בורר אנשי קשר כגיבוי";show();
+  window.__findMusePhone=function(manual){
+    if(!(window.AndroidAssistant&&AndroidAssistant.findMusePhone)){if(manual)st.textContent="חיפוש באנשי קשר זמין באפליקציה האמיתית בטלפון";return false}
+    let r={};try{r=JSON.parse(AndroidAssistant.findMusePhone())}catch(e){}
+    const d=normalizePhone(r.number||"");
+    if(d.length>=9){db.settings.musePhone=d;inp.value=d;save();show();
+      setStatus("Muse נמצא באנשי הקשר ✓ מעכשיו נפתח ישירות בצ'אט איתו");return true}
+    if(manual||!musePhone())st.textContent=r.reason==="no-permission"?"אין הרשאת אנשי קשר — לחץ \"אשר הכל\" במדור ההרשאות, ואז נסה שוב":"Muse לא נמצא באנשי הקשר בטלפון — \"שלח ל־Muse\" יפתח בורר אנשי קשר כגיבוי, או הזן מספר ידנית למטה";
+    return false};
+  const fb=$("#musePhoneFind");if(fb)fb.onclick=()=>{setBusy("מחפש את Muse באנשי הקשר");setTimeout(()=>window.__findMusePhone(true),250)};
   $("#musePhoneSave").onclick=()=>{const d=normalizePhone(inp.value);if(d.length<9){st.textContent="המספר לא נראה תקין — בדוק והזן שוב, למשל 05x-xxxxxxx";setStatus("מספר לא תקין");return}db.settings.musePhone=d;inp.value=d;save();show();setStatus("המספר נשמר בטלפון ✓ מעכשיו נפתח ישירות בצ'אט עם Muse")};
-  $("#musePhoneClear").onclick=()=>{db.settings.musePhone="";inp.value="";save();show();setStatus("המספר נמחק")};})();
+  $("#musePhoneClear").onclick=()=>{db.settings.musePhone="";inp.value="";save();show();setStatus("המספר נמחק")};
+  if(!musePhone())setTimeout(()=>window.__findMusePhone(false),600);})();
 render();renderNotifState();scheduleReminders();setInterval(scheduleReminders,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderNotifState();scheduleReminders()}});
 addEventListener("focus",()=>{renderNotifState();scheduleReminders()});
@@ -518,7 +529,12 @@ if("serviceWorker" in navigator){let _reloaded=false;navigator.serviceWorker.add
   box.innerHTML=`
     <h3>⏰ אפליקציית שעון מעורר</h3>
     <p class="note">בחר איזו אפליקציה תטפל בשעון מעורר (למשל MyAlarm שלך), או שהעוזר עצמו יצפצף. הבחירה נשמרת. כשנקבע שעון מעורר הוא נשלח לאפליקציה שבחרת, ובנוסף נקבעת התראת גיבוי מהעוזר. תזכורות רגילות תמיד מהעוזר, בדיוק בזמן, גם כשהאפליקציה סגורה.</p>
-    <div class="row"><select id="alarmAppSel" style="flex:1;font-size:16px;padding:13px"></select></div>
+    <div id="alarmAppList"></div>
+    <div class="row" style="margin-top:8px"><button id="alarmAllBtn" class="ghost" style="flex:1">בחר אפליקציה אחרת מהטלפון (למשל MyAlarm)</button></div>
+    <div id="alarmAllBox" hidden>
+      <div class="row" style="margin-top:8px"><input type="text" id="alarmSearch" placeholder="חפש אפליקציה… למשל MyAlarm" style="flex:1"></div>
+      <div id="alarmAllList" style="max-height:320px;overflow:auto;margin-top:8px"></div>
+    </div>
     <div class="permBtns">
       <button id="testAlarmBtn" class="ghost">⏰ שעון בדיקה לעוד דקה</button>
       <button id="approveAllBtn">✓ אשר הכל</button>
@@ -527,16 +543,44 @@ if("serviceWorker" in navigator){let _reloaded=false;navigator.serviceWorker.add
     </div>
     <div id="nativePerms" class="note"></div>`;
   card.appendChild(box);
-  const sel=box.querySelector('#alarmAppSel');
+  const listEl=box.querySelector('#alarmAppList');
+  const allBox=box.querySelector('#alarmAllBox');
+  const allList=box.querySelector('#alarmAllList');
+  const searchEl=box.querySelector('#alarmSearch');
+  let allAppsCache=null;
+  function appBtn(a,chosen){
+    const b=document.createElement('button');
+    b.type='button';b.className=(a.pkg===chosen?'':'ghost');
+    b.style.cssText='display:block;width:100%;text-align:right;margin:6px 0;padding:14px;font-size:16px';
+    b.textContent=(a.pkg===chosen?'✓ ':'')+a.label+(a.pkg==='self'?'':' — '+a.pkg);
+    b.onclick=()=>{A.setAlarmApp(a.pkg);setStatus('אפליקציית השעון נשמרה: '+a.label+' ✓');fillApps();if(!allBox.hidden)renderAll()};
+    return b;
+  }
   function fillApps(){
     let apps=[];try{apps=JSON.parse(A.getAlarmApps())}catch(e){}
-    const chosen=A.getChosenAlarmApp();
-    sel.innerHTML='<option value="self">העוזר עצמו (התראה עם צליל ורטט)</option>'+
-      apps.map(a=>`<option value="${a.pkg}">${a.label}</option>`).join('');
-    sel.value=[...sel.options].some(o=>o.value===chosen)?chosen:'self';
-    if(!apps.length)box.querySelector('#nativePerms').textContent='לא נמצאו אפליקציות שעון נוספות בטלפון — העוזר עצמו יטפל בשעון המעורר.';
+    const chosen=A.getChosenAlarmApp()||'self';
+    listEl.innerHTML='';
+    listEl.appendChild(appBtn({pkg:'self',label:'העוזר עצמו (אזעקה מצפצפת עד השתקה)'},chosen));
+    apps.forEach(a=>listEl.appendChild(appBtn(a,chosen)));
+    if(chosen!=='self'&&!apps.some(a=>a.pkg===chosen)){
+      let label=chosen;try{label=A.getAppLabel(chosen)||chosen}catch(e){}
+      listEl.appendChild(appBtn({pkg:chosen,label:label+' (נבחרה ידנית)'},chosen));
+    }
+    if(!apps.length){const p=document.createElement('p');p.className='note';
+      p.textContent='לא נמצאו אפליקציות שעון שמצהירות על קביעת שעון מעורר. לחץ "בחר אפליקציה אחרת מהטלפון" ובחר את MyAlarm שלך ידנית — הגיבוי הפנימי תמיד נקבע בכל מקרה.';
+      listEl.appendChild(p);}
   }
-  sel.onchange=()=>{A.setAlarmApp(sel.value);setStatus('אפליקציית השעון נשמרה ✓')};
+  function renderAll(){
+    if(!allAppsCache){try{allAppsCache=JSON.parse(A.getAllApps())}catch(e){allAppsCache=[]}}
+    const q=(searchEl.value||'').trim().toLowerCase();
+    const chosen=A.getChosenAlarmApp()||'self';
+    const rows=allAppsCache.filter(a=>!q||a.label.toLowerCase().includes(q)||a.pkg.toLowerCase().includes(q)).slice(0,80);
+    allList.innerHTML='';
+    if(!rows.length){allList.innerHTML='<p class="note">לא נמצאה אפליקציה בשם הזה</p>';return}
+    rows.forEach(a=>allList.appendChild(appBtn(a,chosen)));
+  }
+  box.querySelector('#alarmAllBtn').onclick=()=>{allBox.hidden=!allBox.hidden;if(!allBox.hidden){renderAll();searchEl.focus()}};
+  searchEl.oninput=renderAll;
   box.querySelector('#testAlarmBtn').onclick=()=>{setBusy('קובע שעון בדיקה');A.testAlarm();setStatus('שעון בדיקה נקבע לעוד דקה ⏰')};
   box.querySelector('#testRingingBtn').onclick=()=>{A.testRinging();setStatus('אזעקת בדיקה בעוד 10 שניות — היא תצפצף עד שתלחץ השתק ⏰')};
   box.querySelector('#notifSettingsBtn').onclick=()=>{A.openNotificationSettings()};
